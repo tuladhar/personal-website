@@ -208,10 +208,10 @@
 
     .credentials {
       display: grid;
-      grid-template-columns: repeat(2, max-content);
+      grid-template-columns: repeat(4, max-content);
       justify-content: center;
       gap: 0.65rem;
-      margin: 1.5rem 0 0;
+      margin: 2.5rem 0 0;
       padding: 0;
       list-style: none;
     }
@@ -226,7 +226,7 @@
       border-radius: 999px;
       background: rgb(15 23 42 / 65%);
       color: #dbeafe;
-      font-size: clamp(0.78rem, 1.6vw, 0.92rem);
+      font-size: clamp(0.78rem, 1.6vw, 0.86rem);
       font-weight: 650;
       line-height: 1.35;
       white-space: nowrap;
@@ -1440,6 +1440,12 @@
       }
     }
 
+    @media (max-width: 64rem) {
+      .credentials {
+        grid-template-columns: repeat(2, max-content);
+      }
+    }
+
     @media (min-width: 42.01rem) and (max-width: 52rem) {
       .work-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1465,6 +1471,18 @@
         better platform decisions.
       </p>
       -->
+      <div class="training-options" aria-label="Training options">
+        <button class="button button-devops" type="button" data-tally-open="KYbBvk"
+          data-tally-layout="modal" data-tally-width="700" data-tally-emoji-text="🧑‍🏫"
+          data-tally-emoji-animation="wave" data-track="team-training">
+          Get Trained
+        </button>
+        <!-- Temporarily hidden
+        <a class="button button-secondary" href="merch/">
+          Shop Merch
+        </a>
+        -->
+      </div>
       <ul class="credentials" aria-label="Professional credentials">
         <li>
           <img class="credentials-icon" src="assets/credentials/devops.png" alt="" width="128" height="59" />
@@ -1487,18 +1505,6 @@
           </a>
         </li>
       </ul>
-      <div class="training-options" aria-label="Training options">
-        <button class="button button-devops" type="button" data-tally-open="KYbBvk"
-          data-tally-layout="modal" data-tally-width="700" data-tally-emoji-text="🧑‍🏫"
-          data-tally-emoji-animation="wave" data-track="team-training">
-          Get Trained
-        </button>
-        <!-- Temporarily hidden
-        <a class="button button-secondary" href="merch/">
-          Shop Merch
-        </a>
-        -->
-      </div>
       <section class="news" aria-labelledby="news-title">
         <div class="news-heading">
           <div class="section-heading">
