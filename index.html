@@ -1208,6 +1208,14 @@
       --work-heading: #fcd34d;
     }
 
+    .datahub-card {
+      --work-theme: #2563eb;
+      --work-theme-light: #93c5fd;
+      --work-theme-rgb: 37 99 235;
+      --work-deep-rgb: 15 36 84;
+      --work-heading: #93c5fd;
+    }
+
     .kings-card .company-wordmark {
       color: #1e293b;
       font-size: clamp(0.95rem, 1.8vw, 1.15rem);
@@ -1515,6 +1523,45 @@
         <div class="news-grid">
           <div class="news-events-track" id="news-carousel-track" aria-label="Featured events">
             <article class="news-card featured-event">
+              <img class="event-poster" src="assets/events/aws-student-community-day-kathmandu-2026.jpg"
+                alt="AWS Student Community Day Kathmandu 2026 speaker poster for Puru Tuladhar" width="800"
+                height="1000" loading="lazy" />
+              <div class="event-content">
+                <h3>State of DevOps in 2026 and What’s Next in 2027</h3>
+                <p>
+                  A look at where DevOps stands in 2026 and the shifts coming
+                  in 2027, presented at AWS Student Community Day Kathmandu,
+                  hosted by the AWS Student Builder Group at LBEF College.
+                </p>
+                <ul class="event-details">
+                  <li>
+                    <span aria-hidden="true">📅</span>
+                    <time datetime="2026-11-28">Saturday, November 28, 2026</time>
+                  </li>
+                  <li>
+                    <span aria-hidden="true">🕗</span>
+                    <time datetime="2026-11-28T08:00:00+05:45">
+                      8:00 AM onwards NPT
+                    </time>
+                  </li>
+                  <li>
+                    <span aria-hidden="true">📍</span>
+                    <span>LBEF College, Kathmandu</span>
+                  </li>
+                </ul>
+                <div class="event-actions">
+                  <a class="proof-link" href="https://awslbef.com/" target="_blank" rel="noopener noreferrer">
+                    View event details ↗
+                  </a>
+                  <a class="proof-link"
+                    href="https://www.linkedin.com/posts/awsscdkathmandu2026-speakerannouncement-devsecops-share-7531909895042998273-_Iyj/"
+                    target="_blank" rel="noopener noreferrer">
+                    View LinkedIn post ↗
+                  </a>
+                </div>
+              </div>
+            </article>
+            <article class="news-card featured-event">
               <img class="event-poster" src="assets/events/github-dev-days-kathmandu-2026.jpg"
                 alt="GitHub Dev Days Kathmandu event poster featuring Puru Tuladhar" width="1024" height="723"
                 loading="lazy" />
@@ -1705,6 +1752,15 @@
             </div>
           </div>
           <div class="public-gallery-grid" id="event-carousel-track" aria-label="Talks and public event galleries">
+            <button class="event-gallery-card" type="button" data-event-gallery="aws-student-community-day-kathmandu"
+              aria-haspopup="dialog">
+              <img src="assets/events/aws-student-community-day-kathmandu-group.jpg" alt="" width="1280" height="853"
+                loading="lazy" />
+              <span class="event-gallery-card-copy">
+                <strong>AWS Student Community Day Kathmandu 2026</strong>
+                <span>3 photos →</span>
+              </span>
+            </button>
             <button class="event-gallery-card" type="button" data-event-gallery="omarchy-kathmandu"
               aria-haspopup="dialog">
               <img src="assets/events/omarchy-kathmandu-group.jpg" alt="" width="1024" height="768" loading="lazy" />
@@ -1753,6 +1809,12 @@
           Organizations whose teams I’ve trained.
         </p>
         <div class="work-grid">
+          <article class="work-card datahub-card">
+            <img class="company-logo" src="assets/datahub-logo.png" alt="DataHub" width="190" height="56"
+              loading="lazy" />
+            <h3>DataHub</h3>
+            <p class="work-role">Kubernetes Instructor</p>
+          </article>
           <article class="work-card fonepay-card">
             <img class="company-logo" src="assets/fonepay-logo.png" alt="Fonepay" width="600" height="300"
               loading="lazy" />
@@ -1950,6 +2012,26 @@
   </footer>
   <script>
     const eventGalleries = {
+      "aws-student-community-day-kathmandu": {
+        title: "AWS Student Community Day Kathmandu 2026",
+        images: [
+          {
+            src: "assets/events/aws-student-community-day-kathmandu-2026.jpg",
+            alt: "Speaker poster for Puru Tuladhar at AWS Student Community Day Kathmandu 2026",
+            caption: "Speaker announcement for State of DevOps in 2026 and What’s Next in 2027.",
+          },
+          {
+            src: "assets/events/aws-student-community-day-kathmandu-session.jpg",
+            alt: "Puru Tuladhar presenting at AWS Student Community Day Kathmandu 2026",
+            caption: "Presenting State of DevOps in 2026 and What’s Next in 2027.",
+          },
+          {
+            src: "assets/events/aws-student-community-day-kathmandu-group.jpg",
+            alt: "Group photo of attendees at AWS Student Community Day Kathmandu 2026 at LBEF College",
+            caption: "Community group photo at LBEF College, Kathmandu.",
+          },
+        ],
+      },
       "omarchy-kathmandu": {
         title: "Omarchy Kathmandu",
         images: [
