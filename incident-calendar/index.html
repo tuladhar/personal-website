@@ -62,9 +62,9 @@
     body {
       margin: 0;
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto 1fr auto;
       grid-template-columns: 16.5rem minmax(0, 1fr);
-      grid-template-areas: "top top" "side main" "foot foot";
+      grid-template-areas: "promo promo" "top top" "side main" "foot foot";
       min-height: 100vh;
     }
 
@@ -531,6 +531,37 @@
 
     .card-body .src { color: var(--today); }
 
+    /* ---------- Training promo ---------- */
+    .promo {
+      grid-area: promo;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.3rem 0.6rem;
+      padding: 0.55rem 1rem;
+      background: linear-gradient(90deg, #3b1d6e, #1f2a5a);
+      color: #e9e3ff;
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    .promo strong { color: #fff; }
+
+    .promo a {
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    .promo a:hover { color: var(--today); }
+
+    @media (max-width: 640px) {
+      .promo-detail { display: none; }
+    }
+
     /* ---------- Footer ---------- */
     .site-foot {
       grid-area: foot;
@@ -555,7 +586,7 @@
     @media (max-width: 860px) {
       body {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "top" "main" "foot";
+        grid-template-areas: "promo" "top" "main" "foot";
       }
 
       .side {
@@ -605,6 +636,13 @@
 </head>
 
 <body>
+  <div class="promo" role="complementary" aria-label="SRE training">
+    <span aria-hidden="true">🚨</span>
+    <strong>Is your team ready for the next incident?</strong>
+    <span class="promo-detail">SRE training for your engineers: incident response, SRE principles and best practices.</span>
+    <a href="mailto:training@purutuladhar.com?subject=SRE%20training%20for%20our%20team">Email training@purutuladhar.com →</a>
+  </div>
+
   <header class="topbar">
     <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu">☰</button>
     <a class="brand" href="./" aria-label="Incident Calendar">
