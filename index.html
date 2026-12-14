@@ -93,6 +93,7 @@
     }
 
     body {
+      isolation: isolate;
       min-height: 100vh;
       min-height: 100svh;
       margin: 0;
@@ -107,6 +108,18 @@
           rgb(14 165 233 / 8%),
           transparent 34rem),
         linear-gradient(160deg, #07111f 0%, #081426 48%, #050b14 100%);
+    }
+
+    /* Faint, blurred tech-logo pattern behind everything (assets/bg-logos.svg) */
+    body::before {
+      position: fixed;
+      inset: -1rem;
+      z-index: -1;
+      background: url("assets/bg-logos.svg") 0 0 / 540px 225px repeat;
+      content: "";
+      filter: blur(1.5px);
+      opacity: 0.1;
+      pointer-events: none;
     }
 
     main {
