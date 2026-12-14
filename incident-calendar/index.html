@@ -45,10 +45,8 @@
       --today: #8ab4f8;
       --security: #a371f7;
       --outage: #f85149;
-      --amber: #d29922;
       --holiday: #3fb950;
       --bar-ongoing: #cf222e;
-      --bar-investigating: #9a6700;
       --bar-resolved: #1a7f37;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -541,7 +539,7 @@
     .live-tag { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--outage); font-weight: 600; }
     .done-tag { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--holiday); font-weight: 600; }
 
-    /* Resolved / mitigated: green check on a white disc, readable on any bar colour. */
+    /* Resolved: green check on a white disc, readable on any bar colour. */
     .done {
       flex: none;
       display: grid;
@@ -773,7 +771,6 @@
       <h2>Status</h2>
       <ul class="legend">
         <li><span style="--c: var(--bar-ongoing)"></span> Ongoing</li>
-        <li><span style="--c: var(--bar-investigating)"></span> Investigating</li>
         <li><span style="--c: var(--bar-resolved)"></span> Resolved</li>
       </ul>
       <p class="legend-note">
@@ -845,8 +842,6 @@
       };
       const STATUS = {
         ongoing: ["ONGOING", "var(--outage)"],
-        investigating: ["INVESTIGATING", "var(--amber)"],
-        mitigated: ["MITIGATED", "var(--holiday)"],
         resolved: ["RESOLVED", "var(--holiday)"],
       };
 
@@ -917,7 +912,8 @@
         // Only security incidents and major outages are tracked; anything else is skipped.
         const events = incidents.filter((i) => i.kind === "security" || i.kind === "outage").map((i) => {
           const start = parseDay(i.start);
-          const closed = i.status === "resolved" || i.status === "mitigated";
+          // Two statuses only: resolved, or ongoing (anything else counts as ongoing).
+          const closed = i.status === "resolved";
           const open = !closed;
           const end = i.end ? parseDay(i.end) : open ? Math.max(TODAY, start) : start;
           return {
@@ -926,7 +922,7 @@
             short: i.product,
             start, end, open,
             kind: i.kind,
-            status: i.status,
+            status: closed ? "resolved" : "ongoing",
             summary: i.summary,
             details: i.details || null,
             source: i.source,
@@ -971,7 +967,7 @@
       const emoji = (e) => e.emoji ? el("span", { class: "emoji", "aria-hidden": "true", text: e.emoji }) : null;
       const liveDot = (e) => e.kind === "holiday" ? null
         : e.open ? el("span", { class: "live", title: "Live: not resolved yet" })
-        : el("span", { class: "done", title: e.status === "mitigated" ? "Mitigated" : "Resolved", text: "✓" });
+        : el("span", { class: "done", title: "Resolved", text: "✓" });
 
       // "11h 10m" between two exact timestamps, or null when we only know the days.
       // "5 days, 12 hours" or "11 hours, 10 minutes": the two largest non-zero units.
@@ -1003,8 +999,6 @@
       // Incident bars are coloured by status; holidays keep their own colour.
       const BAR = {
         ongoing: "var(--bar-ongoing)",
-        investigating: "var(--bar-investigating)",
-        mitigated: "var(--bar-resolved)",
         resolved: "var(--bar-resolved)",
       };
       // Heatmap: a bar is brightest when the incident is new and fades as it ages, down to
@@ -1119,7 +1113,7 @@
         const kind = KIND[e.kind];
         const [label, color] = STATUS[e.status] || [];
         const isIncident = e.kind !== "holiday";
-        const doneLabel = e.status === "mitigated" ? "Mitigated" : "Resolved";
+        const doneLabel = "Resolved";
         const when = e.kind === "holiday" ? fmtLong(e.start)
           : e.open ? "Live · Day " + liveDay(e)
           : doneLabel;
@@ -1127,7 +1121,7 @@
         // Started always; Resolved only once the incident has a resolved date.
         const dates = isIncident ? el("dl", { class: "dates" }, [
           el("dt", { text: "Started" }), whenCell(e.start, e.startTime),
-          e.resolvedAt ? el("dt", { text: e.status === "mitigated" ? "Mitigated" : "Resolved" }) : null,
+          e.resolvedAt ? el("dt", { text: "Resolved" }) : null,
           e.resolvedAt ? whenCell(e.resolvedAt, e.resolvedTime) : null,
           duration(e) ? el("dt", { text: "Duration" }) : null,
           duration(e) ? el("dd", {}, [
