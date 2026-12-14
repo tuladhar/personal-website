@@ -39,6 +39,10 @@
     Tally popup for the "Get Trained" CTA.
     Form: https://tally.so/forms/KYbBvk/share
   -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap" />
   <script async src="https://tally.so/widgets/embed.js"></script>
   <script type="application/ld+json">
       {
@@ -1581,6 +1585,312 @@
 
     .incident-bar + main {
       min-height: calc(100svh - 2.7rem);
+    }
+
+    /* ==========================================================================
+       Theme: terminal-inspired, Tokyo Night palette (after omarchy.org's style).
+       Mono body text, Geist headings, square corners, flat surfaces with 1px
+       ring outlines and a single green accent. Overrides the rules above.
+       ========================================================================== */
+    :root {
+      --t-bg-deep: #13141c;
+      --t-bg: #1a1b26;
+      --t-surface: #1f2230;
+      --t-surface-2: #24283b;
+      --t-border: #24283b;
+      --t-border-strong: #414868;
+      --t-text: #c0caf5;
+      --t-text-2: #a9b1d6;
+      --t-muted: #8b93b8;
+      --t-brand: #9ece6a;
+      --t-brand-soft: #9ece6a1f;
+      --t-ink: #0c0e10;
+      --t-red: #f7768e;
+      --t-selection: #292e42;
+      --t-ring: 0 0 0 1px rgb(255 255 255 / 7%);
+      --t-ring-hover: 0 0 0 1px rgb(255 255 255 / 13%);
+      --t-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --t-sans: "Geist", Inter, ui-sans-serif, system-ui, sans-serif;
+
+      background: var(--t-bg-deep);
+      color: var(--t-text);
+      font-family: var(--t-mono);
+      scrollbar-color: var(--t-border-strong) transparent;
+      scrollbar-width: thin;
+    }
+
+    ::selection {
+      background: var(--t-selection);
+    }
+
+    *,
+    *::before,
+    *::after {
+      border-radius: 0 !important;
+    }
+
+    body {
+      background: var(--t-bg);
+    }
+
+    body::before {
+      opacity: 0.05;
+    }
+
+    h1,
+    h2,
+    h3 {
+      color: var(--t-text);
+      font-family: var(--t-sans);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    /* Blinking caret after the first section title */
+    #news-title::after {
+      display: inline-block;
+      width: 0.1em;
+      height: 1em;
+      margin-left: 0.15em;
+      background: var(--t-brand);
+      vertical-align: -0.12em;
+      animation: caret-blink 1.06s step-end infinite;
+      content: "";
+    }
+
+    @keyframes caret-blink {
+
+      0%,
+      50% {
+        opacity: 1;
+      }
+
+      50.01%,
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #news-title::after {
+        animation: none;
+      }
+    }
+
+    .section-heading p,
+    .clients>p,
+    .work-history>p,
+    .public-gallery-heading p,
+    .news-carousel-status,
+    .event-carousel-status,
+    .work-card .work-dates {
+      color: var(--t-muted);
+    }
+
+    .news,
+    .clients,
+    .work-history,
+    .site-footer {
+      border-top-color: var(--t-border);
+    }
+
+    /* Incident bar: flat, with Tokyo Night red */
+    .incident-bar {
+      border-bottom: 1px solid var(--t-border);
+      background: var(--t-bg-deep);
+      color: var(--t-text-2);
+      font-size: 0.85rem;
+    }
+
+    .incident-bar-dot {
+      border-radius: 50% !important;
+      background: var(--t-red);
+    }
+
+    .incident-bar-cta {
+      color: var(--t-red);
+    }
+
+    /* Credential badges */
+    .credentials li {
+      border: 0;
+      background: var(--t-surface);
+      box-shadow: var(--t-ring);
+      color: var(--t-text);
+      font-weight: 500;
+    }
+
+    .credentials li:hover {
+      box-shadow: var(--t-ring-hover);
+    }
+
+    /* Cards: flat surfaces with a 1px ring */
+    .news-card,
+    .event-gallery-card,
+    .work-card {
+      border: 0;
+      background: var(--t-surface);
+      box-shadow: var(--t-ring);
+      transition: box-shadow 150ms ease-out;
+    }
+
+    .news-card:hover,
+    .event-gallery-card:hover,
+    .work-card:hover {
+      box-shadow: var(--t-ring-hover);
+      transform: none;
+    }
+
+    .featured-event::before {
+      background:
+        linear-gradient(105deg,
+          rgb(19 20 28 / 95%) 0%,
+          rgb(19 20 28 / 84%) 42%,
+          rgb(19 20 28 / 50%) 100%),
+        linear-gradient(to top, rgb(19 20 28 / 75%) 0%, transparent 55%);
+    }
+
+    .event-details {
+      color: var(--t-text-2);
+    }
+
+    .event-gallery-card img,
+    .gallery-track img,
+    .speaker-invite-image {
+      outline: 1px solid rgb(255 255 255 / 10%);
+      outline-offset: -1px;
+    }
+
+    .event-gallery-card-copy span {
+      color: var(--t-brand);
+      font-weight: 500;
+    }
+
+    .speaker-invite {
+      background: var(--t-surface-2);
+      box-shadow: var(--t-ring);
+    }
+
+    .speaker-invite::before {
+      height: 2px;
+      background: var(--t-brand);
+    }
+
+    .speaker-invite-copy>p {
+      color: var(--t-text-2);
+    }
+
+    .speaking-formats li {
+      border: 1px solid var(--t-border-strong);
+      background: transparent;
+      color: var(--t-text-2);
+      font-weight: 500;
+    }
+
+    /* Company and training cards: neutral surface, company colour as a thin top line */
+    .work-card::before {
+      height: 2px;
+      background: var(--work-theme);
+    }
+
+    .work-card h3 {
+      color: var(--t-text);
+    }
+
+    .work-card .work-role {
+      color: var(--t-text-2);
+      font-weight: 500;
+    }
+
+    .company-logo {
+      box-shadow: none;
+    }
+
+    .work-linkedin {
+      color: var(--t-text-2);
+      font-weight: 500;
+    }
+
+    .work-linkedin:hover {
+      color: var(--t-brand);
+    }
+
+    /* Links and buttons */
+    .proof-link,
+    .speaker-invite .proof-link {
+      border: 1px solid var(--t-border-strong);
+      background: var(--t-surface);
+      box-shadow: none;
+      color: var(--t-text);
+      font-family: var(--t-mono);
+      font-weight: 500;
+    }
+
+    .proof-link:hover,
+    .speaker-invite .proof-link:hover {
+      border-color: var(--t-brand);
+      background: var(--t-surface-2);
+      color: var(--t-brand);
+      transform: none;
+    }
+
+    .proof-link:active,
+    .gallery-button:active,
+    .button:active {
+      transform: scale(0.96);
+    }
+
+    .gallery-button {
+      border: 1px solid var(--t-border-strong);
+      background: var(--t-surface);
+      color: var(--t-text);
+    }
+
+    .gallery-button:hover {
+      border-color: var(--t-brand);
+      background: var(--t-surface-2);
+      color: var(--t-brand);
+    }
+
+    .training-options .button-devops {
+      border: 1px solid var(--t-brand);
+      background: var(--t-brand);
+      box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 45%);
+      color: var(--t-ink);
+      font-family: var(--t-mono);
+      font-weight: 600;
+    }
+
+    .training-options .button-devops:hover {
+      border-color: color-mix(in oklch, var(--t-brand), white 14%);
+      background: color-mix(in oklch, var(--t-brand), white 14%);
+      transform: none;
+    }
+
+    /* Photo dialog */
+    .event-gallery-dialog {
+      border: 0;
+      background: var(--t-bg);
+      box-shadow: var(--t-ring), 0 2rem 6rem rgb(0 0 0 / 55%);
+      color: var(--t-text);
+    }
+
+    .event-gallery-caption,
+    .event-gallery-counter {
+      color: var(--t-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      color: var(--t-muted);
+    }
+
+    .site-footer a {
+      color: var(--t-text-2);
+    }
+
+    .site-footer a:hover {
+      color: var(--t-brand);
     }
   </style>
 </head>
