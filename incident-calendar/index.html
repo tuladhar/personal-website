@@ -453,15 +453,6 @@
     .emoji { flex: none; font-size: 0.9rem; line-height: 1; letter-spacing: 0; }
     .card-body .emoji { font-size: 1.4rem; margin-top: 0.15rem; }
 
-    .ev.kind-mystery {
-      justify-content: center;
-      background: repeating-linear-gradient(45deg, #1c2129 0 8px, #161b22 8px 16px);
-      border: 1px dashed var(--muted);
-      color: #c9d1d9;
-      font-family: var(--mono);
-      letter-spacing: 0.3em;
-    }
-
     .more {
       z-index: 1;
       margin: 0 0.25rem;
@@ -605,7 +596,6 @@
       .ev .logo { width: 0.95rem; height: 0.95rem; }
       .ev .logo img { width: 0.7rem; height: 0.7rem; }
       .ev.kind-holiday { font-size: 0.6rem; }
-      .ev.kind-mystery { letter-spacing: 0.15em; }
       .more { margin: 0 0.1rem; padding: 0 0.25rem; font-size: 0.62rem; }
     }
 
@@ -723,7 +713,6 @@
         security: { color: "var(--security)", label: "Security incident" },
         outage: { color: "var(--outage)", label: "Major outage" },
         holiday: { color: "var(--holiday)", label: "Code freeze & holidays" },
-        mystery: { color: "var(--muted)", label: "Prediction" },
       };
       const STATUS = {
         ongoing: ["ONGOING", "var(--outage)"],
@@ -731,7 +720,6 @@
         monitoring: ["MONITORING", "var(--today)"],
         mitigated: ["MITIGATED", "var(--holiday)"],
         resolved: ["RESOLVED", "var(--holiday)"],
-        pending: ["PENDING", "var(--muted)"],
       };
 
       // All dates are UTC midnights, so nothing drifts with the reader's time zone.
@@ -797,16 +785,6 @@
         return list;
       }
 
-      function nextWeekNote(monday) {
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(monday + i * DAY);
-          if (d.getUTCMonth() === 11 && d.getUTCDate() === 25) return "Christmas week. Code freeze… right?";
-          if (d.getUTCMonth() === 0 && d.getUTCDate() === 1) return "New Year's week. Fresh year, freshly expired certs?";
-          if (d.getUTCDate() === 13 && d.getUTCDay() === 5) return "There's a Friday the 13th in there. Just saying.";
-        }
-        return "Nobody knows yet. Place your bets.";
-      }
-
       function buildEvents(incidents) {
         // Only security incidents and major outages are tracked; anything else is skipped.
         const events = incidents.filter((i) => i.kind === "security" || i.kind === "outage").map((i) => {
@@ -830,11 +808,6 @@
             resolvedTime: closed ? parseTime(i.end) : null,
           };
         });
-        const nextMonday = mondayOf(TODAY) + 7 * DAY;
-        events.push({
-          id: "next-week", title: "???", emoji: "🔮", start: nextMonday, end: nextMonday + 6 * DAY, kind: "mystery",
-          status: "pending", summary: nextWeekNote(nextMonday),
-        });
         return events.concat(holidaysAround(new Date(TODAY).getUTCFullYear()));
       }
 
@@ -843,12 +816,9 @@
       // ---------- SRE on-call board ----------
       function renderStats(incidents) {
         const open = incidents.filter((e) => e.open);
-        const latest = Math.max(...incidents.map((e) => e.end));
-        const since = open.length ? 0 : Math.max(0, Math.round((TODAY - latest) / DAY));
         const longest = open.reduce((a, e) => Math.max(a, Math.round((TODAY - e.start) / DAY) + 1), 0);
         const stat = (n, label, alert) => el("li", { class: alert ? "alert" : "" }, [el("b", { text: String(n) }), label]);
         fill(document.getElementById("stats"),
-          stat(since, "days since last incident", since === 0),
           stat(open.length, "still not resolved", open.length > 0),
           open.length ? stat(longest, "days, longest open incident", longest > 3) : null,
           stat(incidents.length, "incidents logged", false),
@@ -873,7 +843,7 @@
       const liveDot = (e) => e.open ? el("span", { class: "live", title: "Live: not resolved yet" }) : null;
 
       function evButton(e, cls, style) {
-        const status = e.kind === "holiday" || e.kind === "mystery" ? null
+        const status = e.kind === "holiday" ? null
           : el("span", { class: "s", text: (STATUS[e.status] || [e.status])[0] });
         return el("button", {
           type: "button",
@@ -936,7 +906,7 @@
       function renderMini() {
         const d = new Date(state.month);
         document.getElementById("mini-title").textContent = MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
-        const incidents = state.events.filter((e) => !["holiday", "mystery"].includes(e.kind));
+        const incidents = state.events.filter((e) => e.kind !== "holiday");
         const mini = document.getElementById("mini");
         mini.replaceChildren(...["M", "T", "W", "T", "F", "S", "S"].map((x) => el("span", { class: "wd", text: x })));
         for (const monday of gridWeeks()) {
@@ -969,9 +939,8 @@
       function openCard(e) {
         const kind = KIND[e.kind];
         const [label, color] = STATUS[e.status] || [];
-        const isIncident = e.kind !== "holiday" && e.kind !== "mystery";
+        const isIncident = e.kind !== "holiday";
         const when = e.kind === "holiday" ? fmtLong(e.start)
-          : e.kind === "mystery" ? fmtLong(e.start) + " – " + fmtLong(e.end)
           : e.open ? "Live · day " + (Math.round((TODAY - e.start) / DAY) + 1)
           : null;
 
@@ -1002,8 +971,8 @@
           ]),
           el("span", { class: "card-icon", text: "▣" }),
           el("p", { class: "sub", style: "margin: 0", text: kind.label }),
-          e.kind === "holiday" || e.kind === "mystery" ? null : el("span", { class: "card-icon", text: "↗" }),
-          e.kind === "holiday" || e.kind === "mystery" ? null : e.source
+          isIncident ? el("span", { class: "card-icon", text: "↗" }) : null,
+          !isIncident ? null : e.source
             ? el("p", {}, [el("a", { class: "src", href: e.source, target: "_blank", rel: "noopener", text: "Learn more on the status page ↗" })])
             : el("p", { class: "sub", style: "margin: 0", text: "No public source linked yet." }),
         );
@@ -1082,7 +1051,7 @@
         .then((r) => r.json())
         .then((data) => {
           state.events = buildEvents(data.incidents);
-          renderStats(state.events.filter((e) => !["holiday", "mystery"].includes(e.kind)));
+          renderStats(state.events.filter((e) => e.kind !== "holiday"));
           render();
         })
         .catch(() => {
