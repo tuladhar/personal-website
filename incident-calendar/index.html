@@ -752,6 +752,9 @@
         return 1 + Math.floor((thursday - yearStart) / DAY / 7);
       }
 
+      // replaceChildren() would print null as the text "null", so skip empty slots.
+      const fill = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k != null));
+
       function el(tag, attrs, children) {
         const node = document.createElement(tag);
         for (const [k, v] of Object.entries(attrs || {})) {
@@ -839,7 +842,7 @@
         const part = (label, list, empty) => el("span", {}, list.length
           ? [label + " ", el("strong", { text: list.join(" & ") }), "."]
           : [label + ": " + empty]);
-        document.getElementById("strip").replaceChildren(
+        fill(document.getElementById("strip"),
           el("span", { class: "pulse", "aria-hidden": "true" }),
           part("Last week", last, "quiet."),
           part("This week", cur, "too quiet."),
@@ -851,7 +854,7 @@
         const since = open.length ? 0 : Math.max(0, Math.round((TODAY - latest) / DAY));
         const longest = open.reduce((a, e) => Math.max(a, Math.round((TODAY - e.start) / DAY) + 1), 0);
         const stat = (n, label, alert) => el("li", { class: alert ? "alert" : "" }, [el("b", { text: String(n) }), label]);
-        document.getElementById("stats").replaceChildren(
+        fill(document.getElementById("stats"),
           stat(since, "days since last incident", since === 0),
           stat(open.length, "still not resolved", open.length > 0),
           open.length ? stat(longest, "days, longest open incident", longest > 3) : null,
@@ -971,7 +974,7 @@
           e.resolvedAt ? el("dd", { text: fmtLong(e.resolvedAt) }) : null,
         ]) : null;
 
-        document.getElementById("card-body").replaceChildren(
+        fill(document.getElementById("card-body"),
           logo(e) || el("span", { class: "swatch", style: "--c: " + kind.color }),
           el("div", {}, [
             el("h3", { id: "card-title", text: e.title }),
@@ -997,7 +1000,7 @@
 
       function openDay(t) {
         const evs = visible().filter((e) => e.start <= t && e.end >= t);
-        document.getElementById("card-body").replaceChildren(
+        fill(document.getElementById("card-body"),
           el("span"),
           el("h3", { id: "card-title", text: fmtLong(t) }),
           el("span"),
