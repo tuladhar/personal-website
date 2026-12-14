@@ -45,7 +45,7 @@
       --today: #8ab4f8;
       --security: #a371f7;
       --outage: #f85149;
-      --degraded: #d29922;
+      --amber: #d29922;
       --holiday: #3fb950;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -673,8 +673,7 @@
       <h2>Calendars</h2>
       <ul class="cals" id="cals">
         <li><label style="--c: var(--security)"><input type="checkbox" data-kind="security" checked /> Security incidents</label></li>
-        <li><label style="--c: var(--outage)"><input type="checkbox" data-kind="outage" checked /> Outages</label></li>
-        <li><label style="--c: var(--degraded)"><input type="checkbox" data-kind="degraded" checked /> Degraded service</label></li>
+        <li><label style="--c: var(--outage)"><input type="checkbox" data-kind="outage" checked /> Major outages</label></li>
         <li><label style="--c: var(--holiday)"><input type="checkbox" data-kind="holiday" checked /> Code freezes &amp; holidays</label></li>
       </ul>
     </section>
@@ -719,14 +718,13 @@
       const WD = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
       const KIND = {
         security: { color: "var(--security)", label: "Security incident" },
-        outage: { color: "var(--outage)", label: "Outage" },
-        degraded: { color: "var(--degraded)", label: "Degraded service" },
+        outage: { color: "var(--outage)", label: "Major outage" },
         holiday: { color: "var(--holiday)", label: "Code freeze & holidays" },
         mystery: { color: "var(--muted)", label: "Prediction" },
       };
       const STATUS = {
         ongoing: ["ONGOING", "var(--outage)"],
-        investigating: ["INVESTIGATING", "var(--degraded)"],
+        investigating: ["INVESTIGATING", "var(--amber)"],
         monitoring: ["MONITORING", "var(--today)"],
         resolved: ["RESOLVED", "var(--holiday)"],
         pending: ["PENDING", "var(--muted)"],
@@ -801,7 +799,8 @@
       }
 
       function buildEvents(incidents) {
-        const events = incidents.map((i) => {
+        // Only security incidents and major outages are tracked; anything else is skipped.
+        const events = incidents.filter((i) => i.kind === "security" || i.kind === "outage").map((i) => {
           const start = parseDay(i.start);
           const open = i.status !== "resolved";
           const end = i.end ? parseDay(i.end) : open ? Math.max(TODAY, start) : start;
@@ -810,7 +809,7 @@
             title: i.vendor && !i.product.startsWith(i.vendor) ? i.vendor + " " + i.product : i.product,
             short: i.product,
             start, end, open,
-            kind: KIND[i.kind] ? i.kind : "outage",
+            kind: i.kind,
             status: i.status,
             summary: i.summary,
             source: i.source,

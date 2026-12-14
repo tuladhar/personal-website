@@ -1,5 +1,5 @@
 {
-  "_readme": "One entry per incident. start/end: YYYY-MM-DD (UTC). end: null while it is not resolved (the page draws it up to today). kind: security | outage | degraded. status: ongoing | investigating | monitoring | resolved. source: a public URL (status page, postmortem, vendor advisory) or null.",
+  "_readme": "One entry per incident. start/end: YYYY-MM-DD (UTC). end: null while it is not resolved (the page draws it up to today). kind: security | outage (major outages only; degraded service and minor incidents are not tracked). status: ongoing | investigating | monitoring | resolved. source: a public URL (status page, postmortem, vendor advisory) or null.",
   "incidents": [
     {
       "id": "2026-12-hashicorp-terraform",
