@@ -259,6 +259,7 @@
     }
 
     .cals label:hover { background: #1c2129; }
+    .cal-emoji { width: 1.1rem; margin-right: -0.25rem; text-align: center; }
 
     .cals input {
       width: 1.05rem;
@@ -684,9 +685,9 @@
     <section>
       <h2>Calendars</h2>
       <ul class="cals" id="cals">
-        <li><label style="--c: var(--security)"><input type="checkbox" data-kind="security" checked /> Security incidents</label></li>
-        <li><label style="--c: var(--outage)"><input type="checkbox" data-kind="outage" checked /> Major outages</label></li>
-        <li><label style="--c: var(--holiday)"><input type="checkbox" data-kind="holiday" checked /> Code freezes &amp; holidays</label></li>
+        <li><label style="--c: var(--security)"><input type="checkbox" data-kind="security" checked /> <span class="cal-emoji" aria-hidden="true">🔐</span> Security incidents</label></li>
+        <li><label style="--c: var(--outage)"><input type="checkbox" data-kind="outage" checked /> <span class="cal-emoji" aria-hidden="true">🔥</span> Major outages</label></li>
+        <li><label style="--c: var(--holiday)"><input type="checkbox" data-kind="holiday" checked /> <span class="cal-emoji" aria-hidden="true">🎄</span> Code freezes &amp; holidays</label></li>
       </ul>
     </section>
 
