@@ -62,9 +62,9 @@
     body {
       margin: 0;
       display: grid;
-      grid-template-rows: auto auto 1fr;
+      grid-template-rows: auto 1fr;
       grid-template-columns: 16.5rem minmax(0, 1fr);
-      grid-template-areas: "top top" "side strip" "side main";
+      grid-template-areas: "top top" "side main";
       min-height: 100vh;
     }
 
@@ -169,33 +169,6 @@
 
     .home-link:hover { color: var(--text); }
 
-    /* ---------- Headline strip ---------- */
-    .strip {
-      grid-area: strip;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.4rem 0.9rem;
-      padding: 0.65rem 1rem;
-      border-bottom: 1px solid var(--line);
-      font-size: 0.95rem;
-    }
-
-    .strip strong { font-weight: 700; }
-    .strip .dim { color: var(--muted); }
-
-    .pulse {
-      width: 0.55rem;
-      height: 0.55rem;
-      border-radius: 50%;
-      background: var(--outage);
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgb(248 81 73 / 60%); }
-      70%, 100% { box-shadow: 0 0 0 0.55rem rgb(248 81 73 / 0%); }
-    }
 
     /* ---------- Sidebar ---------- */
     .side {
@@ -330,11 +303,6 @@
     .side-actions .btn svg { flex: none; width: 1rem; height: 1rem; }
 
 
-
-
-    @media (prefers-reduced-motion: reduce) {
-      .pulse { animation: none; }
-    }
 
     /* ---------- Month grid ---------- */
     main {
@@ -482,14 +450,8 @@
       font-weight: 500;
     }
 
-    .ev.kind-holiday::before {
-      content: "";
-      flex: none;
-      width: 0.5rem;
-      height: 0.5rem;
-      border-radius: 50%;
-      background: var(--holiday);
-    }
+    .emoji { flex: none; font-size: 0.9rem; line-height: 1; letter-spacing: 0; }
+    .card-body .emoji { font-size: 1.4rem; margin-top: 0.15rem; }
 
     .ev.kind-mystery {
       justify-content: center;
@@ -584,7 +546,7 @@
     @media (max-width: 860px) {
       body {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "top" "strip" "main";
+        grid-template-areas: "top" "main";
       }
 
       .side {
@@ -655,13 +617,6 @@
     <span class="spacer"></span>
     <a class="home-link" href="../index.html">← purutuladhar.com</a>
   </header>
-
-  <div class="strip" id="strip">
-    <span class="pulse" aria-hidden="true"></span>
-    <span>Last week <strong>Terraform</strong>.</span>
-    <span>This week <strong>Azure</strong>.</span>
-    <span class="dim">Next week…?</span>
-  </div>
 
   <aside class="side" id="side">
     <a class="create" target="_blank" rel="noopener"
@@ -808,11 +763,11 @@
         const list = [];
         for (const y of [year - 1, year, year + 1]) {
           list.push(
-            { id: "xmas-" + y, title: "Christmas Day", start: Date.UTC(y, 11, 25), end: Date.UTC(y, 11, 25), kind: "holiday",
+            { id: "xmas-" + y, title: "Christmas Day", emoji: "🎄", start: Date.UTC(y, 11, 25), end: Date.UTC(y, 11, 25), kind: "holiday",
               summary: "Code freeze is in effect. Probably. Hopefully." },
-            { id: "nye-" + y, title: "New Year's Eve", start: Date.UTC(y, 11, 31), end: Date.UTC(y, 11, 31), kind: "holiday",
+            { id: "nye-" + y, title: "New Year's Eve", emoji: "🥂", start: Date.UTC(y, 11, 31), end: Date.UTC(y, 11, 31), kind: "holiday",
               summary: "Leap seconds, expiring certificates and year-rollover bugs say hi." },
-            { id: "ny-" + y, title: "New Year's Day", start: Date.UTC(y, 0, 1), end: Date.UTC(y, 0, 1), kind: "holiday",
+            { id: "ny-" + y, title: "New Year's Day", emoji: "🎆", start: Date.UTC(y, 0, 1), end: Date.UTC(y, 0, 1), kind: "holiday",
               summary: "Fresh year. Fresh incidents." },
           );
         }
@@ -854,7 +809,7 @@
         });
         const nextMonday = mondayOf(TODAY) + 7 * DAY;
         events.push({
-          id: "next-week", title: "???", start: nextMonday, end: nextMonday + 6 * DAY, kind: "mystery",
+          id: "next-week", title: "???", emoji: "🔮", start: nextMonday, end: nextMonday + 6 * DAY, kind: "mystery",
           status: "pending", summary: nextWeekNote(nextMonday),
         });
         return events.concat(holidaysAround(new Date(TODAY).getUTCFullYear()));
@@ -862,22 +817,8 @@
 
       const visible = () => state.events.filter((e) => !state.hidden.has(e.kind));
 
-      // ---------- Headline + stats ----------
-      function renderStrip(incidents) {
-        const thisMonday = mondayOf(TODAY), lastMonday = thisMonday - 7 * DAY;
-        const names = (from, to) => [...new Set(incidents
-          .filter((e) => e.start >= from && e.start < to).map((e) => e.short))];
-        const last = names(lastMonday, thisMonday), cur = names(thisMonday, thisMonday + 7 * DAY);
-        const part = (label, list, empty) => el("span", {}, list.length
-          ? [label + " ", el("strong", { text: list.join(" & ") }), "."]
-          : [label + ": " + empty]);
-        fill(document.getElementById("strip"),
-          el("span", { class: "pulse", "aria-hidden": "true" }),
-          part("Last week", last, "quiet."),
-          part("This week", cur, "too quiet."),
-          el("span", { class: "dim", text: "Next week…?" }),
-        );
-
+      // ---------- SRE on-call board ----------
+      function renderStats(incidents) {
         const open = incidents.filter((e) => e.open);
         const latest = Math.max(...incidents.map((e) => e.end));
         const since = open.length ? 0 : Math.max(0, Math.round((TODAY - latest) / DAY));
@@ -905,6 +846,7 @@
       const logo = (e) => e.icon
         ? el("span", { class: "logo" }, [el("img", { src: e.icon, alt: "", width: "16", height: "16", loading: "lazy" })])
         : null;
+      const emoji = (e) => e.emoji ? el("span", { class: "emoji", "aria-hidden": "true", text: e.emoji }) : null;
       const liveDot = (e) => e.open ? el("span", { class: "live", title: "Live: not resolved yet" }) : null;
 
       function evButton(e, cls, style) {
@@ -916,7 +858,7 @@
           style: "--c: " + KIND[e.kind].color + "; " + style,
           title: e.title,
           on: () => openCard(e),
-        }, [liveDot(e), logo(e), el("span", { class: "t", text: e.title }), status]);
+        }, [liveDot(e), logo(e), emoji(e), el("span", { class: "t", text: e.title }), status]);
       }
 
       function renderMonth() {
@@ -1018,7 +960,7 @@
         ]) : null;
 
         fill(document.getElementById("card-body"),
-          logo(e) || el("span", { class: "swatch", style: "--c: " + kind.color }),
+          logo(e) || emoji(e) || el("span", { class: "swatch", style: "--c: " + kind.color }),
           el("div", {}, [
             el("h3", { id: "card-title", text: e.title }),
             when ? el("p", { class: "sub" }, e.open
@@ -1117,7 +1059,7 @@
         .then((r) => r.json())
         .then((data) => {
           state.events = buildEvents(data.incidents);
-          renderStrip(state.events.filter((e) => !["holiday", "mystery"].includes(e.kind)));
+          renderStats(state.events.filter((e) => !["holiday", "mystery"].includes(e.kind)));
           render();
         })
         .catch(() => {
