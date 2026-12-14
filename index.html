@@ -93,6 +93,7 @@
     }
 
     body {
+      isolation: isolate;
       min-height: 100vh;
       min-height: 100svh;
       margin: 0;
@@ -109,11 +110,23 @@
         linear-gradient(160deg, #07111f 0%, #081426 48%, #050b14 100%);
     }
 
+    /* Faint, blurred tech-logo pattern behind everything (assets/bg-logos.svg) */
+    body::before {
+      position: fixed;
+      inset: -1rem;
+      z-index: -1;
+      background: url("assets/bg-logos.svg") 0 0 / 540px 225px repeat;
+      content: "";
+      filter: blur(1.5px);
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
     main {
       display: grid;
       min-height: inherit;
-      place-items: center;
-      padding: clamp(3rem, 7vw, 6rem) 2rem;
+      place-items: start center;
+      padding: 1.5rem 2rem clamp(3rem, 7vw, 6rem);
       text-align: center;
     }
 
@@ -124,33 +137,16 @@
       width: 100%;
     }
 
-    h1 {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 0;
-      font-size: clamp(2rem, 5vw, 4rem);
-      font-weight: 750;
-      letter-spacing: -0.035em;
-      line-height: 1.16;
-      text-wrap: balance;
-    }
-
-    .headline-primary,
-    .headline-secondary {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.28em;
-    }
-
-    .headline-secondary {
-      margin-top: 0.18em;
-      font-size: 0.72em;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .kubernetes-badge,
@@ -188,30 +184,12 @@
       text-wrap: balance;
     }
 
-    .instructor-name {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.22em;
-      color: #60a5fa;
-      white-space: nowrap;
-    }
-
-    .instructor-avatar {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      border: 0.04em solid #60a5fa;
-      border-radius: 50%;
-      object-fit: cover;
-      box-shadow: 0 0.2em 0.55em rgb(50 108 229 / 32%);
-    }
-
     .credentials {
       display: grid;
       grid-template-columns: repeat(4, max-content);
       justify-content: center;
       gap: 0.65rem;
-      margin: 2.5rem 0 0;
+      margin: 0;
       padding: 0;
       list-style: none;
     }
@@ -259,11 +237,28 @@
     }
 
     .training-options {
+      position: fixed;
+      right: max(1.25rem, env(safe-area-inset-right));
+      bottom: max(1.25rem, env(safe-area-inset-bottom));
+      z-index: 50;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
       gap: 1rem;
-      margin-top: 2rem;
+    }
+
+    .training-options .button-icon {
+      width: 1.35rem;
+      height: 1.35rem;
+    }
+
+    .training-options .button {
+      gap: 0.5rem;
+      min-height: 3rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: 999px;
+      box-shadow:
+        inset 0 1px rgb(255 255 255 / 18%),
+        0 0.6rem 1.6rem rgb(0 0 0 / 45%),
+        0 0 1.5rem rgb(16 185 129 / 18%);
     }
 
     .button {
@@ -359,7 +354,7 @@
 
     .news {
       width: 100%;
-      margin-top: 4rem;
+      margin-top: 2rem;
       padding-top: 3rem;
       border-top: 1px solid rgb(147 197 253 / 25%);
     }
@@ -885,6 +880,7 @@
 
     .clients {
       width: 100%;
+      min-width: 0;
       margin-top: 4rem;
       padding-top: 3rem;
       border-top: 1px solid rgb(147 197 253 / 25%);
@@ -916,6 +912,55 @@
       font-size: 0.85rem;
       font-weight: 700;
       text-align: right;
+    }
+
+    /* Title and action button on one row, description and arrows on the next */
+    .heading-with-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "title action"
+        "text controls";
+      align-items: center;
+      gap: 0.7rem 1rem;
+    }
+
+    .heading-with-actions .section-heading,
+    .heading-with-actions .section-actions {
+      display: contents;
+    }
+
+    .heading-with-actions h2 {
+      grid-area: title;
+    }
+
+    .heading-with-actions .section-heading p {
+      grid-area: text;
+      margin: 0;
+    }
+
+    .heading-with-actions .proof-link {
+      grid-area: action;
+      justify-self: end;
+      margin-top: 0;
+    }
+
+    .heading-with-actions .news-carousel-controls {
+      grid-area: controls;
+      justify-self: end;
+    }
+
+    .section-icon {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      margin-right: 0.45em;
+      vertical-align: -0.14em;
+    }
+
+    button.proof-link {
+      cursor: pointer;
+      font-family: inherit;
     }
 
     .proof-link {
@@ -1030,6 +1075,7 @@
 
     .work-history {
       width: 100%;
+      min-width: 0;
       margin-top: 4rem;
       padding-top: 3rem;
       border-top: 1px solid rgb(147 197 253 / 25%);
@@ -1051,9 +1097,23 @@
 
     .work-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-columns: calc((100% - 3rem) / 4);
+      grid-auto-flow: column;
       gap: 1rem;
+      overflow-x: auto;
+      padding: 0.25rem 0 1rem;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
       text-align: left;
+    }
+
+    .work-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .work-grid>.work-card {
+      scroll-snap-align: start;
     }
 
     .work-card {
@@ -1350,9 +1410,12 @@
 
     @media (max-width: 42rem) {
 
-      .news-grid,
-      .work-grid {
+      .news-grid {
         grid-template-columns: 1fr;
+      }
+
+      .work-grid {
+        grid-auto-columns: 100%;
       }
 
       .news-heading {
@@ -1363,6 +1426,23 @@
       .news-carousel-controls {
         width: 100%;
         justify-content: flex-end;
+      }
+
+      .heading-with-actions {
+        grid-template-areas:
+          "title title"
+          "text text"
+          "action action"
+          "controls controls";
+      }
+
+      .heading-with-actions .proof-link {
+        justify-self: start;
+        white-space: nowrap;
+      }
+
+      .heading-with-actions .news-carousel-controls {
+        width: auto;
       }
 
       .public-gallery-heading {
@@ -1454,7 +1534,7 @@
 
     @media (min-width: 42.01rem) and (max-width: 52rem) {
       .work-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-columns: calc((100% - 1rem) / 2);
       }
     }
     .incident-bar {
@@ -1508,19 +1588,12 @@
 <body>
   <a class="incident-bar" href="incident-calendar/">
     <span class="incident-bar-dot" aria-hidden="true"></span>
-    <span>Are you staying up to date with recent incidents?</span>
+    <span>Are you staying up to date with recent security incidents and cloud outages?</span>
     <span class="incident-bar-cta">Get all the updates here →</span>
   </a>
   <main>
     <div class="content">
-      <h1>
-        <span class="headline-secondary">
-          <span class="instructor-name">
-            <img class="instructor-avatar" src="assets/puru-tuladhar.png" alt="" width="200" height="200" />
-            Puru Tuladhar
-          </span>
-        </span>
-      </h1>
+      <h1 class="visually-hidden">Puru Tuladhar</h1>
       <!-- Temporarily hidden
       <p class="hero-lead">
         Helping engineers learn practical skills, prepare for production, and make
@@ -1531,6 +1604,7 @@
         <button class="button button-devops" type="button" data-tally-open="KYbBvk"
           data-tally-layout="modal" data-tally-width="700" data-tally-emoji-text="🧑‍🏫"
           data-tally-emoji-animation="wave" data-track="team-training">
+          <img class="button-icon" src="assets/icons/google-classroom.svg" alt="" width="22" height="22" />
           Get Trained
         </button>
         <!-- Temporarily hidden
@@ -1564,7 +1638,7 @@
       <section class="news" aria-labelledby="news-title">
         <div class="news-heading">
           <div class="section-heading">
-            <h2 id="news-title">In the News</h2>
+            <h2 id="news-title"><img class="section-icon" src="assets/icons/google-news.svg" alt="" width="24" height="24" />In the News</h2>
             <p>
               Follow upcoming talks, conference appearances, workshops, and
               community events.
@@ -1584,6 +1658,47 @@
         </div>
         <div class="news-grid">
           <div class="news-events-track" id="news-carousel-track" aria-label="Featured events">
+            <article class="news-card featured-event">
+              <img class="event-poster" src="assets/events/aws-user-group-nepal-meetup-2026.jpg"
+                alt="AWS User Group Nepal meetup From Cloud to Code poster featuring Puru Tuladhar" width="800"
+                height="800" loading="lazy" />
+              <div class="event-content">
+                <h3>Terraform on AWS: Your First Infrastructure as Code Project</h3>
+                <p>
+                  From the AWS Console to code: Terraform fundamentals and a
+                  live demo that provisions, changes, and destroys real AWS
+                  infrastructure, at the AWS User Group Nepal meetup From Cloud
+                  to Code.
+                </p>
+                <ul class="event-details">
+                  <li>
+                    <span aria-hidden="true">📅</span>
+                    <time datetime="2026-12-10">Thursday, December 10, 2026</time>
+                  </li>
+                  <li>
+                    <span aria-hidden="true">🕔</span>
+                    <time datetime="2026-12-10T16:45:00+05:45">
+                      4:45 PM–7:00 PM NPT
+                    </time>
+                  </li>
+                  <li>
+                    <span aria-hidden="true">📍</span>
+                    <span>Ycotek, Shikali Marg, Lalitpur</span>
+                  </li>
+                </ul>
+                <div class="event-actions">
+                  <a class="proof-link"
+                    href="https://www.meetup.com/amazon-web-services-aws-user-group-nepal/events/315723427/"
+                    target="_blank" rel="noopener noreferrer">
+                    View event details ↗
+                  </a>
+                  <a class="proof-link" href="assets/slides/terraform-on-aws.pdf" target="_blank"
+                    rel="noopener noreferrer">
+                    View slides ↗
+                  </a>
+                </div>
+              </div>
+            </article>
             <article class="news-card featured-event">
               <img class="event-poster" src="assets/events/aws-student-community-day-kathmandu-2026.jpg"
                 alt="AWS Student Community Day Kathmandu 2026 speaker poster for Puru Tuladhar" width="800"
@@ -1794,7 +1909,7 @@
         <div class="public-gallery" aria-labelledby="public-gallery-title">
           <div class="public-gallery-heading">
             <div>
-              <h3 id="public-gallery-title">Talks &amp; Events Gallery</h3>
+              <h3 id="public-gallery-title"><img class="section-icon" src="assets/icons/google-photos.svg" alt="" width="24" height="24" />Talks &amp; Events Gallery</h3>
               <p>
                 Explore photos grouped by event. Select an event to open its
                 gallery and browse every photo.
@@ -1813,6 +1928,15 @@
             </div>
           </div>
           <div class="public-gallery-grid" id="event-carousel-track" aria-label="Talks and public event galleries">
+            <button class="event-gallery-card" type="button" data-event-gallery="aws-user-group-nepal-meetup"
+              aria-haspopup="dialog">
+              <img src="assets/events/aws-user-group-nepal-meetup-group.jpg" alt="" width="1280" height="960"
+                loading="lazy" />
+              <span class="event-gallery-card-copy">
+                <strong>AWS User Group Nepal: From Cloud to Code</strong>
+                <span>7 photos →</span>
+              </span>
+            </button>
             <button class="event-gallery-card" type="button" data-event-gallery="aws-student-community-day-kathmandu"
               aria-haspopup="dialog">
               <img src="assets/events/aws-student-community-day-kathmandu-group.jpg" alt="" width="1280" height="853"
@@ -1865,11 +1989,33 @@
         </div>
       </section>
       <section class="clients" aria-labelledby="clients-title">
-        <h2 id="clients-title">Training</h2>
-        <p>
-          Organizations whose teams I’ve trained.
-        </p>
-        <div class="work-grid">
+        <div class="news-heading heading-with-actions">
+          <div class="section-heading">
+            <h2 id="clients-title"><img class="section-icon" src="assets/icons/google-classroom.svg" alt="" width="24" height="24" />Training</h2>
+            <p>
+              Organizations whose teams I’ve trained.
+            </p>
+          </div>
+          <div class="section-actions">
+            <button class="proof-link" type="button" data-tally-open="KYbBvk" data-tally-layout="modal"
+              data-tally-width="700" data-tally-emoji-text="🧑‍🏫" data-tally-emoji-animation="wave"
+              data-track="training-section">
+              Contact for training ↗
+            </button>
+            <div class="news-carousel-controls" aria-label="Training carousel controls">
+              <span class="news-carousel-status" data-carousel-status="clients" aria-live="polite"></span>
+              <button class="gallery-button" type="button" data-carousel="clients" data-carousel-direction="-1"
+                aria-controls="clients-carousel-track" aria-label="Previous training">
+                ←
+              </button>
+              <button class="gallery-button" type="button" data-carousel="clients" data-carousel-direction="1"
+                aria-controls="clients-carousel-track" aria-label="Next training">
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="work-grid" id="clients-carousel-track" data-carousel-track="clients">
           <article class="work-card datahub-card">
             <img class="company-logo" src="assets/datahub-logo.png" alt="DataHub" width="190" height="56"
               loading="lazy" />
@@ -1954,11 +2100,26 @@
         -->
       </section>
       <section class="work-history" aria-labelledby="work-history-title">
-        <h2 id="work-history-title">Companies</h2>
-        <p>
-          Organizations that have been part of my professional journey.
-        </p>
-        <div class="work-grid">
+        <div class="news-heading">
+          <div class="section-heading">
+            <h2 id="work-history-title"><img class="section-icon" src="assets/icons/linkedin.svg" alt="" width="24" height="24" />Companies</h2>
+            <p>
+              Organizations that have been part of my professional journey.
+            </p>
+          </div>
+          <div class="news-carousel-controls" aria-label="Companies carousel controls">
+            <span class="news-carousel-status" data-carousel-status="work-history" aria-live="polite"></span>
+            <button class="gallery-button" type="button" data-carousel="work-history" data-carousel-direction="-1"
+              aria-controls="work-history-carousel-track" aria-label="Previous companies">
+              ←
+            </button>
+            <button class="gallery-button" type="button" data-carousel="work-history" data-carousel-direction="1"
+              aria-controls="work-history-carousel-track" aria-label="Next companies">
+              →
+            </button>
+          </div>
+        </div>
+        <div class="work-grid" id="work-history-carousel-track" data-carousel-track="work-history">
           <article class="work-card covergo-card">
             <img class="company-logo" src="assets/covergo-logo.png" alt="CoverGo" width="1024" height="536"
               loading="lazy" />
@@ -2074,6 +2235,46 @@
   </footer>
   <script>
     const eventGalleries = {
+      "aws-user-group-nepal-meetup": {
+        title: "AWS User Group Nepal: From Cloud to Code",
+        images: [
+          {
+            src: "assets/events/aws-user-group-nepal-meetup-2026.jpg",
+            alt: "AWS User Group Nepal meetup From Cloud to Code poster featuring Puru Tuladhar",
+            caption: "Speaker announcement for Terraform on AWS: Your First Infrastructure as Code Project.",
+          },
+          {
+            src: "assets/events/aws-user-group-nepal-meetup-talk.jpg",
+            alt: "Puru Tuladhar presenting beside a screen showing his introduction slide at Ycotek",
+            caption: "Starting Terraform on AWS: Your First Infrastructure as Code Project.",
+          },
+          {
+            src: "assets/events/aws-user-group-nepal-meetup-audience.jpg",
+            alt: "Audience seated in rows facing the screen at the AWS User Group Nepal meetup",
+            caption: "A full room at Ycotek, Lalitpur.",
+          },
+          {
+            src: "assets/events/aws-user-group-nepal-meetup-session.jpg",
+            alt: "Attendees listening to a speaker with a microphone at the AWS User Group Nepal meetup",
+            caption: "Q&A and audience discussion.",
+          },
+          {
+            src: "assets/events/aws-user-group-nepal-meetup-certificate.jpg",
+            alt: "Puru Tuladhar receiving a certificate in front of the From Cloud to Code screen",
+            caption: "Receiving a speaker certificate from AWS User Group Nepal.",
+          },
+          {
+            src: "assets/events/aws-user-group-nepal-meetup-selfie.jpg",
+            alt: "Puru Tuladhar taking a selfie with the waving audience at the AWS User Group Nepal meetup",
+            caption: "A selfie with the room after the talk.",
+          },
+          {
+            src: "assets/events/aws-user-group-nepal-meetup-group.jpg",
+            alt: "Group photo of attendees at the AWS User Group Nepal meetup at Ycotek",
+            caption: "Community group photo at Ycotek, Lalitpur.",
+          },
+        ],
+      },
       "aws-student-community-day-kathmandu": {
         title: "AWS Student Community Day Kathmandu 2026",
         images: [
@@ -2448,12 +2649,86 @@
       { passive: true },
     );
 
+    const getVisibleWorkCount = () => {
+      if (window.matchMedia("(max-width: 42rem)").matches) return 1;
+      if (window.matchMedia("(max-width: 52rem)").matches) return 2;
+      return 4;
+    };
+
+    const workCarousels = Array.from(
+      document.querySelectorAll("[data-carousel-track]"),
+    ).map((track) => {
+      const key = track.dataset.carouselTrack;
+      const cards = Array.from(track.children);
+      const status = document.querySelector(`[data-carousel-status="${key}"]`);
+      const previous = document.querySelector(
+        `[data-carousel="${key}"][data-carousel-direction="-1"]`,
+      );
+      const next = document.querySelector(
+        `[data-carousel="${key}"][data-carousel-direction="1"]`,
+      );
+      let startIndex = 0;
+
+      const updateStatus = () => {
+        const visibleCount = getVisibleWorkCount();
+        const maximumStart = Math.max(0, cards.length - visibleCount);
+        startIndex = Math.min(startIndex, maximumStart);
+        const visibleEnd = Math.min(startIndex + visibleCount, cards.length);
+        status.textContent = `${startIndex + 1}–${visibleEnd} of ${cards.length}`;
+        previous.disabled = startIndex === 0;
+        next.disabled = startIndex === maximumStart;
+      };
+
+      const update = (behavior = "smooth") => {
+        updateStatus();
+        const firstCardOffset = cards[0]?.offsetLeft ?? 0;
+        const targetOffset = cards[startIndex]?.offsetLeft ?? firstCardOffset;
+        track.scrollTo({ left: targetOffset - firstCardOffset, behavior });
+      };
+
+      [previous, next].forEach((button) => {
+        button.addEventListener("click", () => {
+          const visibleCount = getVisibleWorkCount();
+          const direction = Number(button.dataset.carouselDirection);
+          const maximumStart = Math.max(0, cards.length - visibleCount);
+          startIndex = Math.max(
+            0,
+            Math.min(startIndex + direction * visibleCount, maximumStart),
+          );
+          update();
+        });
+      });
+
+      let scrollTimer;
+      track.addEventListener(
+        "scroll",
+        () => {
+          window.clearTimeout(scrollTimer);
+          scrollTimer = window.setTimeout(() => {
+            const firstCardOffset = cards[0]?.offsetLeft ?? 0;
+            const currentOffset = track.scrollLeft + firstCardOffset;
+            startIndex = cards.reduce((nearestIndex, card, index) =>
+              Math.abs(card.offsetLeft - currentOffset) <
+                Math.abs(cards[nearestIndex].offsetLeft - currentOffset)
+                ? index
+                : nearestIndex, 0);
+            updateStatus();
+          }, 120);
+        },
+        { passive: true },
+      );
+
+      return update;
+    });
+
     window.addEventListener("resize", () => {
       updateNewsCarousel("auto");
       updateEventCarousel("auto");
+      workCarousels.forEach((update) => update("auto"));
     });
     updateNewsCarousel("auto");
     updateEventCarousel("auto");
+    workCarousels.forEach((update) => update("auto"));
   </script>
   <script>
     // Fallback: if the Tally widget is blocked or fails to load, fall back to
