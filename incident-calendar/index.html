@@ -115,6 +115,8 @@
       overflow: hidden;
     }
 
+    .brand-icon svg { position: relative; width: 1.3rem; height: 1.3rem; }
+
     .brand-icon::before {
       content: "";
       position: absolute;
@@ -624,7 +626,14 @@
   <header class="topbar">
     <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu">☰</button>
     <a class="brand" href="./" aria-label="Incident Calendar">
-      <span class="brand-icon" aria-hidden="true">!</span>
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M7 18v-6a5 5 0 0 1 10 0v6" />
+          <path d="M5 21h14v-3H5z" />
+          <path d="M12 3v1M4.2 6.2l.7.7M19.8 6.2l-.7.7M2 12h1M21 12h1" />
+        </svg>
+      </span>
       <span class="brand-name">Incident Calendar</span>
     </a>
     <button class="btn today" type="button" id="today" title="Today (t)">Today</button>
