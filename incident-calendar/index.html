@@ -279,6 +279,23 @@
 
 
 
+    .legend-note {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.55rem 0 0;
+      padding: 0 0.4rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .heat {
+      width: 2.6rem;
+      height: 0.55rem;
+      border-radius: 0.2rem;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--bar-ongoing) 40%, var(--bg)), var(--bar-ongoing));
+    }
+
     .legend li { display: flex; align-items: center; gap: 0.5rem; }
     .legend span { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 0.2rem; background: var(--c); }
 
@@ -759,6 +776,9 @@
         <li><span style="--c: var(--bar-investigating)"></span> Investigating</li>
         <li><span style="--c: var(--bar-resolved)"></span> Resolved</li>
       </ul>
+      <p class="legend-note">
+        <span class="heat" aria-hidden="true"></span> Brighter = newer
+      </p>
     </section>
 
     <section>
@@ -987,7 +1007,19 @@
         mitigated: "var(--bar-resolved)",
         resolved: "var(--bar-resolved)",
       };
-      const barColor = (e) => e.kind === "holiday" ? KIND.holiday.color : BAR[e.status] || "var(--bar-ongoing)";
+      // Heatmap: a bar is brightest when the incident is new and fades as it ages, down to
+      // 40% strength. Age counts from the start while open and from the end once resolved.
+      const FADE_DAYS = 10;
+      function freshness(e) {
+        const ref = e.open ? e.start : e.resolvedAt ?? e.end;
+        const age = Math.max(0, (TODAY - ref) / DAY);
+        return Math.max(0.4, 1 - age / FADE_DAYS);
+      }
+      function barColor(e) {
+        if (e.kind === "holiday") return KIND.holiday.color;
+        const base = BAR[e.status] || "var(--bar-ongoing)";
+        return "color-mix(in srgb, " + base + " " + Math.round(freshness(e) * 100) + "%, var(--bg))";
+      }
 
       function evButton(e, cls, style) {
         const status = e.kind === "holiday" ? null
