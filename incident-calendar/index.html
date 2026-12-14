@@ -449,6 +449,40 @@
     .ev:focus-visible { outline: 2px solid var(--today); outline-offset: 1px; }
     .ev .t { overflow: hidden; text-overflow: ellipsis; }
     .ev.one-day .s { display: none; }
+
+    /* Provider logo on a white tile, so it reads on any calendar colour. */
+    .logo {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      border-radius: 0.25rem;
+      background: #fff;
+    }
+
+    .logo img { width: 0.8rem; height: 0.8rem; object-fit: contain; }
+
+    /* Live incident: pulsing dot. */
+    .live {
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--live, var(--outage));
+      animation: live-pulse 1.6s infinite;
+    }
+
+    .ev .live { --live: #fff; --live-ring: rgb(255 255 255 / 70%); }
+
+    @keyframes live-pulse {
+      0% { box-shadow: 0 0 0 0 var(--live-ring, rgb(248 81 73 / 70%)); }
+      70%, 100% { box-shadow: 0 0 0 0.45rem rgb(0 0 0 / 0%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live { animation: none; }
+    }
     .ev .s { opacity: 0.8; font-family: var(--mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.05em; }
 
     .ev.cont-l { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
@@ -525,7 +559,7 @@
 
     .ag-ev {
       display: grid;
-      grid-template-columns: 0.75rem 8.5rem minmax(0, 1fr);
+      grid-template-columns: 1.1rem 8.5rem minmax(0, 1fr);
       gap: 0.75rem;
       align-items: center;
       width: 100%;
@@ -539,7 +573,10 @@
     .ag-ev:hover { background: #1c2129; }
     .ag-ev .dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--c); }
     .ag-ev .when { color: var(--muted); font-size: 0.82rem; }
-    .ag-ev .what { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ag-ev .what { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-weight: 600; }
+    .ag-ev .what span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ag-ev .dot { justify-self: center; }
+    .ag-ev .live.dot { width: 0.6rem; height: 0.6rem; background: var(--outage); }
 
     .empty { margin: 2rem 0; color: var(--muted); font-style: italic; }
 
@@ -566,6 +603,13 @@
     }
 
     .swatch { width: 1rem; height: 1rem; margin-top: 0.4rem; border-radius: 0.25rem; background: var(--c); }
+    .card-body .logo { width: 1.6rem; height: 1.6rem; margin: 0.15rem 0 0 -0.3rem; border-radius: 0.35rem; }
+    .card-body .logo img { width: 1.15rem; height: 1.15rem; }
+    .card-body h3 { display: flex; align-items: center; gap: 0.6rem; }
+    .live-tag { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--outage); font-weight: 600; }
+    .dates { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.9rem; margin: 0; }
+    .dates dt { color: var(--muted); }
+    .dates dd { margin: 0; }
     .card-body h3 { margin: 0; font-size: 1.45rem; font-weight: 500; }
     .card-body .sub { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.9rem; }
     .card-icon { color: var(--muted); text-align: center; }
@@ -613,7 +657,7 @@
       .month-title { font-size: 1.1rem; }
       .topbar { gap: 0.35rem; padding: 0.5rem; }
       .btn.today { padding: 0.4rem 0.7rem; }
-      .ag-ev { grid-template-columns: 0.75rem minmax(0, 1fr); }
+      .ag-ev { grid-template-columns: 1.1rem minmax(0, 1fr); }
       .ag-ev .when { grid-column: 2; grid-row: 2; }
       .views button { padding: 0.4rem 0.55rem; font-size: 0.8rem; }
     }
@@ -813,6 +857,8 @@
             status: i.status,
             summary: i.summary,
             source: i.source,
+            icon: i.icon || null,
+            resolvedAt: i.status === "resolved" && i.end ? parseDay(i.end) : null,
           };
         });
         const nextMonday = mondayOf(TODAY) + 7 * DAY;
@@ -865,6 +911,11 @@
         return weeks;
       }
 
+      const logo = (e) => e.icon
+        ? el("span", { class: "logo" }, [el("img", { src: e.icon, alt: "", width: "16", height: "16", loading: "lazy" })])
+        : null;
+      const liveDot = (e) => e.open ? el("span", { class: "live", title: "Live: not resolved yet" }) : null;
+
       function evButton(e, cls, style) {
         const status = e.kind === "holiday" || e.kind === "mystery" ? null
           : el("span", { class: "s", text: (STATUS[e.status] || [e.status])[0] });
@@ -874,7 +925,7 @@
           style: "--c: " + KIND[e.kind].color + "; " + style,
           title: e.title,
           on: () => openCard(e),
-        }, [el("span", { class: "t", text: e.title }), status]);
+        }, [liveDot(e), logo(e), el("span", { class: "t", text: e.title }), status]);
       }
 
       function renderMonth() {
@@ -942,9 +993,9 @@
             el("div", { class: "ag-date" }, [el("b", { text: day.getUTCDate() }), el("span", { text: WD[day.getUTCDay()] })]),
             el("ul", { class: "ag-list" }, today.map((e) => el("li", {}, [
               el("button", { type: "button", class: "ag-ev", style: "--c: " + KIND[e.kind].color, on: () => openCard(e) }, [
-                el("span", { class: "dot" }),
+                e.open ? el("span", { class: "live dot", title: "Live: not resolved yet" }) : el("span", { class: "dot" }),
                 el("span", { class: "when", text: whenText(e) }),
-                el("span", { class: "what", text: e.title }),
+                el("span", { class: "what" }, [logo(e), el("span", { text: e.title })]),
               ]),
             ]))),
           ]));
@@ -982,13 +1033,29 @@
       function openCard(e) {
         const kind = KIND[e.kind];
         const [label, color] = STATUS[e.status] || [];
+        const isIncident = e.kind !== "holiday" && e.kind !== "mystery";
         const when = e.kind === "holiday" ? fmtLong(e.start)
           : e.kind === "mystery" ? fmtLong(e.start) + " – " + fmtLong(e.end)
-          : fmtLong(e.start) + " – " + (e.open ? "now (day " + (Math.round((TODAY - e.start) / DAY) + 1) + ")" : fmtLong(e.end));
+          : e.open ? "Live · day " + (Math.round((TODAY - e.start) / DAY) + 1)
+          : null;
+
+        // Started always; Resolved only once the incident has a resolved date.
+        const dates = isIncident ? el("dl", { class: "dates" }, [
+          el("dt", { text: "Started" }), el("dd", { text: fmtLong(e.start) }),
+          e.resolvedAt ? el("dt", { text: "Resolved" }) : null,
+          e.resolvedAt ? el("dd", { text: fmtLong(e.resolvedAt) }) : null,
+        ]) : null;
 
         document.getElementById("card-body").replaceChildren(
-          el("span", { class: "swatch", style: "--c: " + kind.color }),
-          el("div", {}, [el("h3", { id: "card-title", text: e.title }), el("p", { class: "sub", text: when })]),
+          logo(e) || el("span", { class: "swatch", style: "--c: " + kind.color }),
+          el("div", {}, [
+            el("h3", { id: "card-title", text: e.title }),
+            when ? el("p", { class: "sub" }, e.open
+              ? [el("span", { class: "live-tag" }, [el("span", { class: "live" }), when])]
+              : [when]) : null,
+          ]),
+          isIncident ? el("span", { class: "card-icon", text: "◷" }) : null,
+          dates,
           label ? el("span", { class: "card-icon", text: "◉" }) : null,
           label ? el("p", {}, [el("span", { class: "badge", style: "--c: " + color, text: label })]) : null,
           el("span", { class: "card-icon", text: "≡" }),

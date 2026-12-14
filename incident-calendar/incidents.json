@@ -1,5 +1,5 @@
 {
-  "_readme": "One entry per incident. start/end: YYYY-MM-DD (UTC). end: null while it is not resolved (the page draws it up to today). kind: security | outage (major outages only; degraded service and minor incidents are not tracked). status: ongoing | investigating | monitoring | resolved. source: a public URL (status page, postmortem, vendor advisory) or null.",
+  "_readme": "One entry per incident. start/end: YYYY-MM-DD (UTC). end: null while it is not resolved (the page draws it up to today). kind: security | outage (major outages only; degraded service and minor incidents are not tracked). status: ongoing | investigating | monitoring | resolved. icon: path to a logo in icons/ or null. source: a public URL (status page, postmortem, vendor advisory) or null.",
   "incidents": [
     {
       "id": "2026-12-hashicorp-terraform",
@@ -10,7 +10,8 @@
       "start": "2026-12-07",
       "end": null,
       "summary": "Security incident. Still not resolved.",
-      "source": "https://status.hashicorp.com/"
+      "source": "https://status.hashicorp.com/",
+      "icon": "icons/hashicorp-terraform.svg"
     },
     {
       "id": "2026-12-microsoft-azure",
@@ -21,7 +22,8 @@
       "start": "2026-12-14",
       "end": null,
       "summary": "Cloud-wide outage. \"We are investigating…\"",
-      "source": "https://azure.status.microsoft/en-us/status"
+      "source": "https://azure.status.microsoft/en-us/status",
+      "icon": "icons/azure.svg"
     }
   ]
 }
