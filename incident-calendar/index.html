@@ -582,7 +582,7 @@
     .site-foot a:hover { color: var(--today); text-decoration: underline; }
 
     /* ---------- Small screens ---------- */
-    .menu-btn { display: none; }
+    .menu-btn, .side-close, .side-backdrop { display: none; }
 
     @media (max-width: 860px) {
       body {
@@ -603,6 +603,21 @@
 
       body.side-open .side { transform: none; }
       .menu-btn { display: grid; }
+
+      .side-close {
+        display: grid;
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+      }
+
+      body.side-open .side-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        background: rgb(0 0 0 / 50%);
+      }
       .brand { min-width: 0; }
       .brand-name, .home-link { display: none; }
       main { border-left: 0; }
@@ -645,7 +660,8 @@
   </div>
 
   <header class="topbar">
-    <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu">☰</button>
+    <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu" aria-controls="side"
+      aria-expanded="false">☰</button>
     <a class="brand" href="./" aria-label="Incident Calendar">
       <span class="brand-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
@@ -665,7 +681,10 @@
     <a class="home-link" href="../index.html">← purutuladhar.com</a>
   </header>
 
+  <div class="side-backdrop" id="side-backdrop" aria-hidden="true"></div>
+
   <aside class="side" id="side">
+    <button class="icon-btn side-close" type="button" id="side-close" aria-label="Close menu">×</button>
     <a class="create" target="_blank" rel="noopener"
       href="https://github.com/tuladhar/personal-website/edit/main/incident-calendar/incidents.json">
       <span class="plus" aria-hidden="true">+</span> Report incident
@@ -1061,7 +1080,17 @@
       document.getElementById("mini-prev").addEventListener("click", () => shift(-1));
       document.getElementById("mini-next").addEventListener("click", () => shift(1));
       document.getElementById("today").addEventListener("click", goToday);
-      document.getElementById("menu").addEventListener("click", () => document.body.classList.toggle("side-open"));
+      // Phone sidebar: opens over the page, so it needs its own ways out.
+      const menuBtn = document.getElementById("menu");
+      function setSide(open) {
+        document.body.classList.toggle("side-open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+        if (open) document.getElementById("side-close").focus();
+        else menuBtn.focus();
+      }
+      menuBtn.addEventListener("click", () => setSide(true));
+      document.getElementById("side-close").addEventListener("click", () => setSide(false));
+      document.getElementById("side-backdrop").addEventListener("click", () => setSide(false));
 
       document.querySelectorAll("#cals input").forEach((box) => {
         box.checked = !state.hidden.has(box.dataset.kind);
@@ -1073,6 +1102,7 @@
       });
 
       document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && document.body.classList.contains("side-open")) { setSide(false); return; }
         if (ev.metaKey || ev.ctrlKey || ev.altKey || card.open || /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
         const keys = { t: goToday, j: () => shift(1), n: () => shift(1), k: () => shift(-1), p: () => shift(-1) };
         if (keys[ev.key]) { ev.preventDefault(); keys[ev.key](); }
