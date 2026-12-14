@@ -62,9 +62,9 @@
     body {
       margin: 0;
       display: grid;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: auto 1fr auto;
       grid-template-columns: 16.5rem minmax(0, 1fr);
-      grid-template-areas: "top top" "side main";
+      grid-template-areas: "top top" "side main" "foot foot";
       min-height: 100vh;
     }
 
@@ -540,13 +540,31 @@
 
     .card-body .src { color: var(--today); }
 
+    /* ---------- Footer ---------- */
+    .site-foot {
+      grid-area: foot;
+      padding: 0.7rem 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .site-foot a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .site-foot a:hover { color: var(--today); text-decoration: underline; }
+
     /* ---------- Small screens ---------- */
     .menu-btn { display: none; }
 
     @media (max-width: 860px) {
       body {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "top" "main";
+        grid-template-areas: "top" "main" "foot";
       }
 
       .side {
@@ -682,6 +700,11 @@
         <a href="incidents.json">incidents.json</a>.</p></noscript>
     </div>
   </main>
+
+  <footer class="site-foot">
+    Made with <span role="img" aria-label="love">❤️</span> from Nepal by
+    <a href="https://www.linkedin.com/in/ptuladhar3" target="_blank" rel="noopener">Puru Tuladhar</a>
+  </footer>
 
   <dialog id="card" aria-labelledby="card-title">
     <div class="card-top">
