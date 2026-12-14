@@ -336,7 +336,7 @@
 
     .news {
       width: 100%;
-      margin-top: 4rem;
+      margin-top: 2rem;
       padding-top: 3rem;
       border-top: 1px solid rgb(147 197 253 / 25%);
     }
@@ -896,6 +896,20 @@
       text-align: right;
     }
 
+    .section-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      align-self: stretch;
+    }
+
+    .section-actions .proof-link {
+      align-self: flex-end;
+      margin-top: 0;
+    }
+
     button.proof-link {
       cursor: pointer;
       font-family: inherit;
@@ -1364,6 +1378,23 @@
       .news-carousel-controls {
         width: 100%;
         justify-content: flex-end;
+      }
+
+      .section-actions {
+        width: 100%;
+        flex-flow: row wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .section-actions .proof-link {
+        align-self: center;
+        white-space: nowrap;
+      }
+
+      .section-actions .news-carousel-controls {
+        margin-left: auto;
       }
 
       .public-gallery-heading {
@@ -1916,22 +1947,24 @@
             <p>
               Organizations whose teams I’ve trained.
             </p>
+          </div>
+          <div class="section-actions">
             <button class="proof-link" type="button" data-tally-open="KYbBvk" data-tally-layout="modal"
               data-tally-width="700" data-tally-emoji-text="🧑‍🏫" data-tally-emoji-animation="wave"
               data-track="training-section">
               Contact for training ↗
             </button>
-          </div>
-          <div class="news-carousel-controls" aria-label="Training carousel controls">
-            <span class="news-carousel-status" data-carousel-status="clients" aria-live="polite"></span>
-            <button class="gallery-button" type="button" data-carousel="clients" data-carousel-direction="-1"
-              aria-controls="clients-carousel-track" aria-label="Previous training">
-              ←
-            </button>
-            <button class="gallery-button" type="button" data-carousel="clients" data-carousel-direction="1"
-              aria-controls="clients-carousel-track" aria-label="Next training">
-              →
-            </button>
+            <div class="news-carousel-controls" aria-label="Training carousel controls">
+              <span class="news-carousel-status" data-carousel-status="clients" aria-live="polite"></span>
+              <button class="gallery-button" type="button" data-carousel="clients" data-carousel-direction="-1"
+                aria-controls="clients-carousel-track" aria-label="Previous training">
+                ←
+              </button>
+              <button class="gallery-button" type="button" data-carousel="clients" data-carousel-direction="1"
+                aria-controls="clients-carousel-track" aria-label="Next training">
+                →
+              </button>
+            </div>
           </div>
         </div>
         <div class="work-grid" id="clients-carousel-track" data-carousel-track="clients">
