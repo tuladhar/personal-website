@@ -499,6 +499,24 @@
     .card-body .logo img { width: 1.15rem; height: 1.15rem; }
     .card-body h3 { display: flex; align-items: center; gap: 0.6rem; }
     .live-tag { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--outage); font-weight: 600; }
+    .done-tag { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--holiday); font-weight: 600; }
+
+    /* Resolved / mitigated: green check on a white disc, readable on any bar colour. */
+    .done {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 50%;
+      background: #fff;
+      color: #1a7f37;
+      font-size: 0.6rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .done-tag .done { background: var(--holiday); color: #0d1117; }
     .dates { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.9rem; margin: 0; }
     .dates dt { color: var(--muted); }
     .dates dd { display: grid; margin: 0; }
@@ -898,7 +916,17 @@
         ? el("span", { class: "logo" }, [el("img", { src: e.icon, alt: "", width: "16", height: "16", loading: "lazy" })])
         : null;
       const emoji = (e) => e.emoji ? el("span", { class: "emoji", "aria-hidden": "true", text: e.emoji }) : null;
-      const liveDot = (e) => e.open ? el("span", { class: "live", title: "Live: not resolved yet" }) : null;
+      const liveDot = (e) => e.kind === "holiday" ? null
+        : e.open ? el("span", { class: "live", title: "Live: not resolved yet" })
+        : el("span", { class: "done", title: e.status === "mitigated" ? "Mitigated" : "Resolved", text: "✓" });
+
+      // "11h 10m" between two exact timestamps, or null when we only know the days.
+      function lasted(e) {
+        if (e.startTime == null || e.resolvedTime == null) return null;
+        const mins = Math.round((e.resolvedTime - e.startTime) / 60000);
+        const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+        return [d && d + "d", h && h + "h", m && m + "m"].filter(Boolean).join(" ") || "0m";
+      }
 
       function evButton(e, cls, style) {
         const status = e.kind === "holiday" ? null
@@ -998,9 +1026,11 @@
         const kind = KIND[e.kind];
         const [label, color] = STATUS[e.status] || [];
         const isIncident = e.kind !== "holiday";
+        const doneLabel = e.status === "mitigated" ? "Mitigated" : "Resolved";
         const when = e.kind === "holiday" ? fmtLong(e.start)
           : e.open ? "Live · Day " + (Math.round((TODAY - e.start) / DAY) + 1)
-          : null;
+          : lasted(e) ? doneLabel + " · lasted " + lasted(e)
+          : doneLabel;
 
         // Started always; Resolved only once the incident has a resolved date.
         const dates = isIncident ? el("dl", { class: "dates" }, [
@@ -1013,9 +1043,9 @@
           logo(e) || emoji(e) || el("span", { class: "swatch", style: "--c: " + kind.color }),
           el("div", {}, [
             el("h3", { id: "card-title", text: e.title }),
-            when ? el("p", { class: "sub" }, e.open
-              ? [el("span", { class: "live-tag" }, [el("span", { class: "live" }), when])]
-              : [when]) : null,
+            when ? el("p", { class: "sub" }, e.kind === "holiday" ? [when]
+              : e.open ? [el("span", { class: "live-tag" }, [el("span", { class: "live" }), when])]
+              : [el("span", { class: "done-tag" }, [el("span", { class: "done", text: "✓" }), when])]) : null,
           ]),
           isIncident ? el("span", { class: "card-icon", text: "◷" }) : null,
           dates,
