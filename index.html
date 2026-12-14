@@ -124,33 +124,16 @@
       width: 100%;
     }
 
-    h1 {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 0;
-      font-size: clamp(2rem, 5vw, 4rem);
-      font-weight: 750;
-      letter-spacing: -0.035em;
-      line-height: 1.16;
-      text-wrap: balance;
-    }
-
-    .headline-primary,
-    .headline-secondary {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.28em;
-    }
-
-    .headline-secondary {
-      margin-top: 0.18em;
-      font-size: 0.72em;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .kubernetes-badge,
@@ -188,30 +171,12 @@
       text-wrap: balance;
     }
 
-    .instructor-name {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.22em;
-      color: #60a5fa;
-      white-space: nowrap;
-    }
-
-    .instructor-avatar {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      border: 0.04em solid #60a5fa;
-      border-radius: 50%;
-      object-fit: cover;
-      box-shadow: 0 0.2em 0.55em rgb(50 108 229 / 32%);
-    }
-
     .credentials {
       display: grid;
       grid-template-columns: repeat(4, max-content);
       justify-content: center;
       gap: 0.65rem;
-      margin: 2.5rem 0 0;
+      margin: 0;
       padding: 0;
       list-style: none;
     }
@@ -259,11 +224,23 @@
     }
 
     .training-options {
+      position: fixed;
+      right: max(1.25rem, env(safe-area-inset-right));
+      bottom: max(1.25rem, env(safe-area-inset-bottom));
+      z-index: 50;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
       gap: 1rem;
-      margin-top: 2rem;
+    }
+
+    .training-options .button {
+      gap: 0.5rem;
+      min-height: 3rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: 999px;
+      box-shadow:
+        inset 0 1px rgb(255 255 255 / 18%),
+        0 0.6rem 1.6rem rgb(0 0 0 / 45%),
+        0 0 1.5rem rgb(16 185 129 / 18%);
     }
 
     .button {
@@ -1513,14 +1490,7 @@
   </a>
   <main>
     <div class="content">
-      <h1>
-        <span class="headline-secondary">
-          <span class="instructor-name">
-            <img class="instructor-avatar" src="assets/puru-tuladhar.png" alt="" width="200" height="200" />
-            Puru Tuladhar
-          </span>
-        </span>
-      </h1>
+      <h1 class="visually-hidden">Puru Tuladhar</h1>
       <!-- Temporarily hidden
       <p class="hero-lead">
         Helping engineers learn practical skills, prepare for production, and make
@@ -1531,6 +1501,7 @@
         <button class="button button-devops" type="button" data-tally-open="KYbBvk"
           data-tally-layout="modal" data-tally-width="700" data-tally-emoji-text="🧑‍🏫"
           data-tally-emoji-animation="wave" data-track="team-training">
+          <span aria-hidden="true">🧑‍🏫</span>
           Get Trained
         </button>
         <!-- Temporarily hidden
