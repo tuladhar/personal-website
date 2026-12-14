@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Incident Calendar: the big cloud and DevOps incidents on a calendar. Last week Terraform, this week Azure. What's next?" />
+  <meta name="author" content="Puru Tuladhar" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#0d1117" />
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon.png" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <link rel="canonical" href="https://purutuladhar.com/incident-calendar/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="Puru Tuladhar" />
+  <meta property="og:title" content="Incident Calendar | Puru Tuladhar" />
+  <meta property="og:description"
+    content="Last week Terraform. This week Azure. Next week…? The big cloud incidents, on a calendar." />
+  <meta property="og:url" content="https://purutuladhar.com/incident-calendar/" />
+  <meta property="og:image" content="https://purutuladhar.com/incident-calendar/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Incident calendar: last week Terraform, this week Azure, next week unknown" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@ptuladhar3" />
+  <meta name="twitter:title" content="Incident Calendar | Puru Tuladhar" />
+  <meta name="twitter:description" content="Last week Terraform. This week Azure. Next week…?" />
+  <meta name="twitter:image" content="https://purutuladhar.com/incident-calendar/og.png" />
+
+  <title>Incident Calendar | Puru Tuladhar</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --panel: #161b22;
+      --line: #262c35;
+      --line-strong: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --faint: #5c6570;
+      --today: #8ab4f8;
+      --security: #a371f7;
+      --outage: #f85149;
+      --holiday: #3fb950;
+      --bar-ongoing: #cf222e;
+      --bar-resolved: #1a7f37;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-columns: 16.5rem minmax(0, 1fr);
+      grid-template-areas: "promo promo" "top top" "side main" "foot foot";
+      min-height: 100vh;
+    }
+
+    a { color: inherit; }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .mono { font-family: var(--mono); }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      grid-area: top;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 14.5rem;
+      text-decoration: none;
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      padding-top: 0.35rem;
+      border-radius: 0.35rem;
+      background: #fff;
+      color: var(--outage);
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      overflow: hidden;
+    }
+
+    .brand-icon svg { position: relative; width: 1.3rem; height: 1.3rem; }
+
+    .brand-icon::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 0.5rem;
+      background: var(--outage);
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.4rem;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: #1c2129; }
+
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .icon-btn:hover { background: #1c2129; }
+
+    #card-close, .side-close { color: var(--muted); }
+    #card-close:hover, .side-close:hover { color: var(--text); background: #2a313b; }
+    #card-close svg, .side-close svg { width: 1.15rem; height: 1.15rem; }
+
+    .month-title {
+      margin: 0 0 0 0.25rem;
+      font-size: 1.35rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .spacer { flex: 1; }
+
+    .home-link {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .home-link:hover { color: var(--text); }
+
+
+    /* ---------- Sidebar ---------- */
+    .side {
+      grid-area: side;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding: 1rem 1rem 1.5rem;
+      overflow-y: auto;
+    }
+
+    .create {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.95rem 1.4rem 0.95rem 1.1rem;
+      border-radius: 1rem;
+      background: #1f2a3a;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 50%);
+    }
+
+    .create:hover { background: #26344a; }
+    .create .plus { font-size: 1.6rem; line-height: 1; color: var(--outage); }
+
+    .mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .mini-head > span:last-child { display: flex; }
+
+    .mini-head .icon-btn { width: 1.8rem; height: 1.8rem; font-size: 1rem; }
+
+    .mini {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    .mini span {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border-radius: 0.35rem;
+    }
+
+    .mini .wd { color: var(--muted); font-weight: 600; }
+    .mini .out { color: var(--faint); }
+    .mini .is-today { background: var(--today); color: #0d1117; font-weight: 700; }
+
+    .mini .has::after {
+      content: "";
+      position: absolute;
+      bottom: 0.1rem;
+      width: 0.25rem;
+      height: 0.25rem;
+      border-radius: 50%;
+      background: var(--outage);
+    }
+
+    .side h2 {
+      margin: 0 0 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .cals { margin: 0; padding: 0; list-style: none; }
+
+    .cals label {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.35rem 0.4rem;
+      border-radius: 0.3rem;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .cals label:hover { background: #1c2129; }
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem 0.75rem;
+      margin: 0;
+      padding: 0 0.4rem;
+      list-style: none;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+
+
+    .legend-note {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.55rem 0 0;
+      padding: 0 0.4rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .heat {
+      width: 2.6rem;
+      height: 0.55rem;
+      border-radius: 0.2rem;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--bar-ongoing) 40%, var(--bg)), var(--bar-ongoing));
+    }
+
+    .legend li { display: flex; align-items: center; gap: 0.5rem; }
+    .legend span { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 0.2rem; background: var(--c); }
+
+    .cal-emoji { width: 1.1rem; margin-right: -0.25rem; text-align: center; }
+
+    .cals input {
+      width: 1.05rem;
+      height: 1.05rem;
+      margin: 0;
+      accent-color: var(--c);
+    }
+
+    .board-title { display: flex; align-items: center; gap: 0.5rem; }
+    .board-title svg { width: 1.1rem; height: 1.1rem; color: var(--outage); }
+
+    .stats { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+
+    .stats li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stats b {
+      min-width: 1.8rem;
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .stats .alert b { color: var(--outage); }
+
+    .side-actions { display: grid; gap: 0.5rem; }
+    .side-actions .btn {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.75rem;
+    }
+
+    .side-actions .btn img,
+    .side-actions .btn svg { flex: none; width: 1rem; height: 1rem; }
+
+
+
+    /* ---------- Month grid ---------- */
+    main {
+      grid-area: main;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    .dow {
+      display: grid;
+      grid-template-columns: 2.4rem repeat(7, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .dow span { padding: 0.45rem 0; }
+
+    .month {
+      flex: 1;
+      display: grid;
+      grid-auto-rows: minmax(7.2rem, 1fr);
+      min-height: 0;
+    }
+
+    .week {
+      display: grid;
+      grid-template-columns: 2.4rem repeat(7, minmax(0, 1fr));
+      grid-template-rows: 2rem repeat(3, 1.55rem) 1.4rem 1fr;
+      row-gap: 0.15rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wk {
+      grid-row: 1 / -1;
+      grid-column: 1;
+      padding-top: 0.55rem;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-align: center;
+    }
+
+    .day {
+      grid-row: 1 / -1;
+      border-left: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .day .num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 1.7rem;
+      height: 1.7rem;
+      margin-top: 0.25rem;
+      padding: 0 0.3rem;
+      border-radius: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .day.out .num { color: var(--faint); }
+    .day.weekend { background: rgb(255 255 255 / 1.2%); }
+    .day.is-today .num { background: var(--today); color: #0d1117; font-weight: 700; }
+
+    .ev {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+      margin: 0 0.25rem;
+      padding: 0 0.5rem;
+      border: 0;
+      border-radius: 0.3rem;
+      background: var(--c);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .ev:hover { filter: brightness(1.12); }
+    .ev:focus-visible { outline: 2px solid var(--today); outline-offset: 1px; }
+    .ev .t { overflow: hidden; text-overflow: ellipsis; }
+    .ev.one-day .s { display: none; }
+
+    /* Provider logo on a white tile, so it reads on any calendar colour. */
+    .logo {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      border-radius: 0.25rem;
+      background: #fff;
+    }
+
+    .logo img { width: 0.8rem; height: 0.8rem; object-fit: contain; }
+
+    /* Live incident: pulsing dot. */
+    .live {
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--live, var(--outage));
+      animation: live-pulse 1.6s infinite;
+    }
+
+    .ev .live { --live: #fff; --live-ring: rgb(255 255 255 / 70%); }
+
+    @keyframes live-pulse {
+      0% { box-shadow: 0 0 0 0 var(--live-ring, rgb(248 81 73 / 70%)); }
+      70%, 100% { box-shadow: 0 0 0 0.45rem rgb(0 0 0 / 0%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live { animation: none; }
+    }
+    .ev .s { opacity: 0.8; font-family: var(--mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.05em; }
+
+    .ev.cont-l { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    .ev.cont-r { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+    /* Ongoing: the bar fades out at today, it hasn't ended. */
+    .ev.ongoing:not(.cont-r) {
+      margin-right: 0;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      background: linear-gradient(90deg, var(--c) calc(100% - 2.5rem), color-mix(in srgb, var(--c) 25%, transparent));
+    }
+
+    .ev.kind-holiday {
+      background: transparent;
+      color: var(--holiday);
+      font-weight: 500;
+    }
+
+    .emoji { flex: none; font-size: 0.9rem; line-height: 1; letter-spacing: 0; }
+    .card-body .emoji { font-size: 1.4rem; margin-top: 0.15rem; }
+
+    .more {
+      z-index: 1;
+      margin: 0 0.25rem;
+      padding: 0 0.5rem;
+      border: 0;
+      border-radius: 0.3rem;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .more:hover { background: #1c2129; color: var(--text); }
+
+    .empty { margin: 2rem 0; color: var(--muted); font-style: italic; }
+
+    /* ---------- Event card ---------- */
+    dialog {
+      width: min(32rem, calc(100% - 2rem));
+      max-height: calc(100vh - 2rem);
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.9rem;
+      background: #1c2129;
+      color: var(--text);
+      box-shadow: 0 12px 40px rgb(0 0 0 / 55%);
+    }
+
+    dialog::backdrop { background: rgb(0 0 0 / 35%); }
+
+    .card-top { display: flex; justify-content: flex-end; padding: 0.4rem 0.4rem 0; }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 1.1rem minmax(0, 1fr);
+      gap: 0.9rem 1.1rem;
+      padding: 0 1.5rem 1.5rem;
+    }
+
+    .swatch { width: 1rem; height: 1rem; margin-top: 0.4rem; border-radius: 0.25rem; background: var(--c); }
+    .card-body .logo { width: 1.6rem; height: 1.6rem; margin: 0.15rem 0 0 -0.3rem; border-radius: 0.35rem; }
+    .card-body .logo img { width: 1.15rem; height: 1.15rem; }
+    .card-body h3 { display: flex; align-items: center; gap: 0.6rem; }
+    .live-tag { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--outage); font-weight: 600; }
+    .done-tag { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--holiday); font-weight: 600; }
+
+    /* Resolved: green check on a white disc, readable on any bar colour. */
+    .done {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 50%;
+      background: #fff;
+      color: #1a7f37;
+      font-size: 0.6rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .done-tag .done { background: var(--holiday); color: #0d1117; }
+    .dates { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.9rem; margin: 0; }
+    .dates dt { color: var(--muted); }
+    .dates dd { display: grid; margin: 0; }
+    .dates .local { color: var(--muted); font-size: 0.82rem; }
+    .dates .dur { font-weight: 600; }
+    .card-body h3 { margin: 0; font-size: 1.45rem; font-weight: 500; }
+    .card-body .sub { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .card-icon { color: var(--muted); text-align: center; }
+    .card-body p { margin: 0; }
+    .card-body .lead { font-weight: 500; }
+    .card-body .what h4 {
+      margin: 0.9rem 0 0.3rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .card-body .details { color: #c9d1d9; font-size: 0.9rem; line-height: 1.55; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--c);
+      border-radius: 999px;
+      color: var(--c);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .card-body .src { color: var(--today); }
+
+    /* ---------- Training promo ---------- */
+    .promo {
+      grid-area: promo;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.3rem 0.6rem;
+      padding: 0.55rem 1rem;
+      background: linear-gradient(90deg, #3b1d6e, #1f2a5a);
+      color: #e9e3ff;
+      font-size: 0.86rem;
+      text-align: center;
+    }
+
+    .promo strong { color: #fff; }
+
+    .promo a {
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    .promo a:hover { color: var(--today); }
+
+    @media (max-width: 640px) {
+      .promo-detail { display: none; }
+    }
+
+    /* ---------- Footer ---------- */
+    .site-foot {
+      grid-area: foot;
+      padding: 0.7rem 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .site-foot a {
+      color: var(--text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .site-foot a:hover { color: var(--today); text-decoration: underline; }
+
+    /* ---------- Small screens ---------- */
+    .menu-btn, .side-close, .side-backdrop { display: none; }
+
+    @media (max-width: 860px) {
+      body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "promo" "top" "main" "foot";
+      }
+
+      .side {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 10;
+        width: 17rem;
+        background: var(--panel);
+        box-shadow: 4px 0 24px rgb(0 0 0 / 50%);
+        transform: translateX(-105%);
+        transition: transform 0.2s;
+      }
+
+      body.side-open .side { transform: none; }
+      .menu-btn { display: grid; }
+
+      .side-close {
+        display: grid;
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+      }
+
+      body.side-open .side-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        background: rgb(0 0 0 / 50%);
+      }
+      .brand { min-width: 0; }
+      .brand-name, .home-link { display: none; }
+      main { border-left: 0; }
+      .month-title { font-size: 1.1rem; }
+      .topbar { gap: 0.35rem; padding: 0.5rem; }
+      .btn.today { padding: 0.4rem 0.7rem; }
+    }
+
+    @media (max-width: 480px) {
+      .brand { display: none; }
+      .month-title { font-size: 1rem; }
+    }
+
+    @media (max-width: 640px) {
+      .dow, .week { grid-template-columns: 0 repeat(7, minmax(0, 1fr)); }
+      .dow span:first-child, .wk { visibility: hidden; }
+      .month { grid-auto-rows: minmax(5.6rem, 1fr); }
+      .week { grid-template-rows: 1.8rem repeat(3, 1.3rem) 1.2rem 1fr; }
+      .day .num { min-width: 1.5rem; height: 1.5rem; font-size: 0.72rem; }
+      .ev { gap: 0.25rem; margin: 0 0.1rem; padding: 0 0.25rem; font-size: 0.66rem; }
+      .ev .s { display: none; }
+      .ev.one-day .t { display: none; }
+      .ev .logo { width: 0.95rem; height: 0.95rem; }
+      .ev .logo img { width: 0.7rem; height: 0.7rem; }
+      .ev.kind-holiday { font-size: 0.6rem; }
+      .more { margin: 0 0.1rem; padding: 0 0.25rem; font-size: 0.62rem; }
+    }
+
+    .day-list { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+    .day-list .ev { height: 1.7rem; width: 100%; margin: 0; }
+  </style>
+</head>
+
+<body>
+  <div class="promo" role="complementary" aria-label="SRE training">
+    <span aria-hidden="true">🚨</span>
+    <strong>Is your team ready for the next incident?</strong>
+    <span class="promo-detail">SRE training for your engineers: incident response, SRE principles and best practices.</span>
+    <a href="mailto:training@purutuladhar.com?subject=SRE%20training%20for%20our%20team">✉️ Email training@purutuladhar.com →</a>
+  </div>
+
+  <header class="topbar">
+    <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu" aria-controls="side"
+      aria-expanded="false">☰</button>
+    <a class="brand" href="./" aria-label="Incident Calendar">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M7 18v-6a5 5 0 0 1 10 0v6" />
+          <path d="M5 21h14v-3H5z" />
+          <path d="M12 3v1M4.2 6.2l.7.7M19.8 6.2l-.7.7M2 12h1M21 12h1" />
+        </svg>
+      </span>
+      <span class="brand-name">Incident Calendar</span>
+    </a>
+    <button class="btn today" type="button" id="today" title="Today (t)">Today</button>
+    <button class="icon-btn" type="button" id="prev" aria-label="Previous month" title="Previous month (k)">‹</button>
+    <button class="icon-btn" type="button" id="next" aria-label="Next month" title="Next month (j)">›</button>
+    <h1 class="month-title" id="title" aria-live="polite">December 2026</h1>
+    <span class="spacer"></span>
+    <a class="home-link" href="../index.html">← purutuladhar.com</a>
+  </header>
+
+  <div class="side-backdrop" id="side-backdrop" aria-hidden="true"></div>
+
+  <aside class="side" id="side">
+    <button class="icon-btn side-close" type="button" id="side-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    <a class="create" target="_blank" rel="noopener"
+      href="https://github.com/tuladhar/personal-website/edit/main/incident-calendar/incidents.json">
+      <span class="plus" aria-hidden="true">+</span> Report incident
+    </a>
+
+    <section aria-label="Mini calendar">
+      <div class="mini-head">
+        <span id="mini-title">December 2026</span>
+        <span>
+          <button class="icon-btn" type="button" id="mini-prev" aria-label="Previous month">‹</button>
+          <button class="icon-btn" type="button" id="mini-next" aria-label="Next month">›</button>
+        </span>
+      </div>
+      <div class="mini" id="mini"></div>
+    </section>
+
+    <section>
+      <h2>Calendars</h2>
+      <ul class="cals" id="cals">
+        <li><label style="--c: var(--today)"><input type="checkbox" data-kind="security" checked /> <span class="cal-emoji" aria-hidden="true">🔐</span> Security incidents</label></li>
+        <li><label style="--c: var(--today)"><input type="checkbox" data-kind="outage" checked /> <span class="cal-emoji" aria-hidden="true">🔥</span> Major outages</label></li>
+        <li><label style="--c: var(--holiday)"><input type="checkbox" data-kind="holiday" checked /> <span class="cal-emoji" aria-hidden="true">🎄</span> Code freezes &amp; holidays</label></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Status</h2>
+      <ul class="legend">
+        <li><span style="--c: var(--bar-ongoing)"></span> Ongoing</li>
+        <li><span style="--c: var(--bar-resolved)"></span> Resolved</li>
+      </ul>
+      <p class="legend-note">
+        <span class="heat" aria-hidden="true"></span> Brighter = newer
+      </p>
+    </section>
+
+    <section>
+      <h2 class="board-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 18v-6a5 5 0 0 1 10 0v6" />
+          <path d="M5 21h14v-3H5z" />
+          <path d="M12 3v1M4.2 6.2l.7.7M19.8 6.2l-.7.7M2 12h1M21 12h1" />
+        </svg>
+        SRE on-call board
+      </h2>
+      <ul class="stats" id="stats"></ul>
+    </section>
+
+    <div class="side-actions">
+      <a class="btn" target="_blank" rel="noopener"
+        href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fpurutuladhar.com%2Fincident-calendar%2F">
+        <img src="icons/linkedin.svg" alt="" width="16" height="16" /> Share on LinkedIn</a>
+      <button class="btn" type="button" id="copy-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" />
+          <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" />
+        </svg>
+        <span id="copy-label">Copy link</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <main>
+    <div class="dow" id="dow" aria-hidden="true">
+      <span>WK</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+    </div>
+    <div class="month" id="month" role="grid" aria-label="Month view">
+      <noscript><p class="empty" style="padding: 1rem">Turn on JavaScript to see the calendar, or read
+        <a href="incidents.json">incidents.json</a>.</p></noscript>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    Made with <span role="img" aria-label="love">❤️</span> from Nepal by
+    <a href="https://www.linkedin.com/in/ptuladhar3" target="_blank" rel="noopener">Puru Tuladhar</a>
+  </footer>
+
+  <dialog id="card" aria-labelledby="card-title">
+    <div class="card-top">
+      <button class="icon-btn" type="button" id="card-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    </div>
+    <div class="card-body" id="card-body"></div>
+  </dialog>
+
+  <script>
+    (function () {
+      const DAY = 86400000;
+      const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+        "August", "September", "October", "November", "December"];
+      const WD = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      const KIND = {
+        security: { color: "var(--security)", label: "Security incident" },
+        outage: { color: "var(--outage)", label: "Major outage" },
+        holiday: { color: "var(--holiday)", label: "Code freeze & holidays" },
+      };
+      const STATUS = {
+        ongoing: ["ONGOING", "var(--outage)"],
+        resolved: ["RESOLVED", "var(--holiday)"],
+      };
+
+      // All dates are UTC midnights, so nothing drifts with the reader's time zone.
+      // start/end are "YYYY-MM-DD" or a full UTC timestamp ("2026-12-13T17:20:00Z").
+      // The grid works in UTC days; the exact time, when given, is shown in the event card.
+      const parseDay = (s) => { const [y, m, d] = s.slice(0, 10).split("-").map(Number); return Date.UTC(y, m - 1, d); };
+      const parseTime = (s) => (s && s.includes("T") ? Date.parse(s) : null);
+      const now = new Date();
+      const TODAY = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const dow = (t) => (new Date(t).getUTCDay() + 6) % 7; // Monday = 0
+      const mondayOf = (t) => t - dow(t) * DAY;
+      const fmtShort = (t) => MONTHS[new Date(t).getUTCMonth()].slice(0, 3) + " " + new Date(t).getUTCDate();
+      const fmtLong = (t) => {
+        const d = new Date(t);
+        return WD[d.getUTCDay()].charAt(0) + WD[d.getUTCDay()].slice(1).toLowerCase() + ", " + fmtShort(t);
+      };
+
+      function isoWeek(t) {
+        const thursday = t + (3 - dow(t)) * DAY;
+        const yearStart = Date.UTC(new Date(thursday).getUTCFullYear(), 0, 1);
+        return 1 + Math.floor((thursday - yearStart) / DAY / 7);
+      }
+
+      // replaceChildren() would print null as the text "null", so skip empty slots.
+      const fill = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k != null));
+
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs || {})) {
+          if (k === "text") node.textContent = v;
+          else if (k === "on") node.addEventListener("click", v);
+          else node.setAttribute(k, v);
+        }
+        for (const c of children || []) if (c != null) node.append(c);
+        return node;
+      }
+
+      // ---------- State ----------
+      const saved = JSON.parse(localStorage.getItem("incal") || "{}");
+      const state = {
+        month: Date.UTC(now.getFullYear(), now.getMonth(), 1),
+        hidden: new Set(saved.hidden || []),
+        events: [],
+      };
+      const persist = () => localStorage.setItem("incal", JSON.stringify({ hidden: [...state.hidden] }));
+
+      const hash = location.hash.match(/^#(\d{4})-(\d{2})$/);
+      if (hash) state.month = Date.UTC(+hash[1], +hash[2] - 1, 1);
+
+      // ---------- Events ----------
+      function holidaysAround(year) {
+        const list = [];
+        for (const y of [year - 1, year, year + 1]) {
+          list.push(
+            { id: "xmas-" + y, title: "Christmas Day", emoji: "🎄", start: Date.UTC(y, 11, 25), end: Date.UTC(y, 11, 25), kind: "holiday",
+              summary: "Code freeze is in effect. Probably. Hopefully." },
+            { id: "nye-" + y, title: "New Year's Eve", emoji: "🥂", start: Date.UTC(y, 11, 31), end: Date.UTC(y, 11, 31), kind: "holiday",
+              summary: "Leap seconds, expiring certificates and year-rollover bugs say hi." },
+            { id: "ny-" + y, title: "New Year's Day", emoji: "🎆", start: Date.UTC(y, 0, 1), end: Date.UTC(y, 0, 1), kind: "holiday",
+              summary: "Fresh year. Fresh incidents." },
+          );
+        }
+        return list;
+      }
+
+      function buildEvents(incidents) {
+        // Only security incidents and major outages are tracked; anything else is skipped.
+        const events = incidents.filter((i) => i.kind === "security" || i.kind === "outage").map((i) => {
+          const start = parseDay(i.start);
+          // Two statuses only: resolved, or ongoing (anything else counts as ongoing).
+          const closed = i.status === "resolved";
+          const open = !closed;
+          const end = i.end ? parseDay(i.end) : open ? Math.max(TODAY, start) : start;
+          return {
+            id: i.id,
+            title: i.vendor && !i.product.startsWith(i.vendor) ? i.vendor + " " + i.product : i.product,
+            short: i.product,
+            start, end, open,
+            kind: i.kind,
+            status: closed ? "resolved" : "ongoing",
+            summary: i.summary,
+            details: i.details || null,
+            source: i.source,
+            icon: i.icon || null,
+            resolvedAt: closed && i.end ? parseDay(i.end) : null,
+            startTime: parseTime(i.start),
+            resolvedTime: closed ? parseTime(i.end) : null,
+          };
+        });
+        return events.concat(holidaysAround(new Date(TODAY).getUTCFullYear()));
+      }
+
+      const visible = () => state.events.filter((e) => !state.hidden.has(e.kind));
+
+      // ---------- SRE on-call board ----------
+      function renderStats(incidents) {
+        const open = incidents.filter((e) => e.open);
+        // Full days elapsed, so "4" for 4 days 14 hours (the card calls that Day 5).
+        const longest = open.reduce((a, e) => Math.max(a, liveDay(e) - 1), 0);
+        const stat = (n, label, alert) => el("li", { class: alert ? "alert" : "" }, [el("b", { text: String(n) }), label]);
+        fill(document.getElementById("stats"),
+          stat(open.length, "still not resolved", open.length > 0),
+          open.length ? stat(longest, "days, longest open incident", longest > 3) : null,
+          stat(incidents.length, "incidents logged", false),
+        );
+      }
+
+      // ---------- Month view ----------
+      function gridStart() { return mondayOf(state.month); }
+
+      function gridWeeks() {
+        const d = new Date(state.month);
+        const last = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0);
+        const weeks = [];
+        for (let w = gridStart(); w <= last; w += 7 * DAY) weeks.push(w);
+        return weeks;
+      }
+
+      const logo = (e) => e.icon
+        ? el("span", { class: "logo" }, [el("img", { src: e.icon, alt: "", width: "16", height: "16", loading: "lazy" })])
+        : null;
+      const emoji = (e) => e.emoji ? el("span", { class: "emoji", "aria-hidden": "true", text: e.emoji }) : null;
+      const liveDot = (e) => e.kind === "holiday" ? null
+        : e.open ? el("span", { class: "live", title: "Live: not resolved yet" })
+        : el("span", { class: "done", title: "Resolved", text: "✓" });
+
+      // "11h 10m" between two exact timestamps, or null when we only know the days.
+      // "5 days, 12 hours" or "11 hours, 10 minutes": the two largest non-zero units.
+      function humanSpan(ms) {
+        const mins = Math.max(0, Math.round(ms / 60000));
+        const parts = [[Math.floor(mins / 1440), "day"], [Math.floor((mins % 1440) / 60), "hour"], [mins % 60, "minute"]]
+          .filter(([n]) => n > 0).slice(0, 2).map(([n, u]) => n + " " + u + (n === 1 ? "" : "s"));
+        return parts.join(", ") || "under a minute";
+      }
+
+      // Day 1 is the first 24 hours. Uses the exact start time when we have it, so the
+      // day count always agrees with the Duration row.
+      function liveDay(e) {
+        const ms = e.startTime != null ? Date.now() - e.startTime : TODAY - e.start;
+        return Math.floor(Math.max(0, ms) / DAY) + 1;
+      }
+
+      // How long it has lasted. Exact when we have timestamps; whole days otherwise.
+      function duration(e) {
+        if (e.open) {
+          return e.startTime != null
+            ? humanSpan(Date.now() - e.startTime)
+            : humanSpan(TODAY - e.start + DAY).replace(/, .*$/, "");
+        }
+        if (e.startTime != null && e.resolvedTime != null) return humanSpan(e.resolvedTime - e.startTime);
+        return null;
+      }
+
+      // Incident bars are coloured by status; holidays keep their own colour.
+      const BAR = {
+        ongoing: "var(--bar-ongoing)",
+        resolved: "var(--bar-resolved)",
+      };
+      // Heatmap: a bar is brightest when the incident is new and fades as it ages, down to
+      // 40% strength. Age counts from the start while open and from the end once resolved.
+      const FADE_DAYS = 10;
+      function freshness(e) {
+        const ref = e.open ? e.start : e.resolvedAt ?? e.end;
+        const age = Math.max(0, (TODAY - ref) / DAY);
+        return Math.max(0.4, 1 - age / FADE_DAYS);
+      }
+      function barColor(e) {
+        if (e.kind === "holiday") return KIND.holiday.color;
+        const base = BAR[e.status] || "var(--bar-ongoing)";
+        return "color-mix(in srgb, " + base + " " + Math.round(freshness(e) * 100) + "%, var(--bg))";
+      }
+
+      function evButton(e, cls, style) {
+        const status = e.kind === "holiday" ? null
+          : el("span", { class: "s", text: (STATUS[e.status] || [e.status])[0] });
+        return el("button", {
+          type: "button",
+          class: "ev kind-" + e.kind + " " + cls,
+          style: "--c: " + barColor(e) + "; " + style,
+          title: e.title,
+          on: () => openCard(e),
+        }, [liveDot(e), logo(e), emoji(e), el("span", { class: "t", text: e.title }), status]);
+      }
+
+      function renderMonth() {
+        const month = new Date(state.month).getUTCMonth();
+        const evs = visible().sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+        const LANES = 3;
+        const box = document.getElementById("month");
+        box.replaceChildren();
+
+        for (const monday of gridWeeks()) {
+          const sunday = monday + 6 * DAY;
+          const row = el("div", { class: "week", role: "row" }, [el("div", { class: "wk", text: isoWeek(monday) })]);
+
+          for (let i = 0; i < 7; i++) {
+            const t = monday + i * DAY;
+            const d = new Date(t);
+            row.append(el("div", {
+              class: "day" + (d.getUTCMonth() !== month ? " out" : "") + (t === TODAY ? " is-today" : "") + (i > 4 ? " weekend" : ""),
+              role: "gridcell",
+              "aria-label": fmtLong(t),
+              style: "grid-column: " + (i + 2),
+            }, [el("span", { class: "num", text: d.getUTCDate() === 1 ? fmtShort(t) : d.getUTCDate() })]));
+          }
+
+          // Greedy lane packing, like any calendar app.
+          const lanes = [];
+          const hiddenPerDay = new Array(7).fill(0);
+          for (const e of evs) {
+            if (e.end < monday || e.start > sunday) continue;
+            const s = Math.max(0, Math.round((e.start - monday) / DAY));
+            const f = Math.min(6, Math.round((e.end - monday) / DAY));
+            let lane = lanes.findIndex((used) => used.every((u) => u < s || u > f));
+            if (lane === -1) { lanes.push([]); lane = lanes.length - 1; }
+            for (let k = s; k <= f; k++) lanes[lane].push(k);
+            if (lane >= LANES) { for (let k = s; k <= f; k++) hiddenPerDay[k]++; continue; }
+
+            const cls = [e.start < monday ? "cont-l" : "", e.end > sunday ? "cont-r" : "", e.open && e.end === TODAY ? "ongoing" : "",
+              f === s ? "one-day" : ""].join(" ");
+            row.append(evButton(e, cls, "grid-row: " + (lane + 2) + "; grid-column: " + (s + 2) + " / " + (f + 3)));
+          }
+          hiddenPerDay.forEach((n, k) => {
+            if (n) row.append(el("button", {
+              type: "button", class: "more", style: "grid-row: 5; grid-column: " + (k + 2),
+              text: n + " more", on: () => openDay(monday + k * DAY),
+            }));
+          });
+          box.append(row);
+        }
+      }
+
+      // ---------- Mini calendar ----------
+      function renderMini() {
+        const d = new Date(state.month);
+        document.getElementById("mini-title").textContent = MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+        const incidents = state.events.filter((e) => e.kind !== "holiday");
+        const mini = document.getElementById("mini");
+        mini.replaceChildren(...["M", "T", "W", "T", "F", "S", "S"].map((x) => el("span", { class: "wd", text: x })));
+        for (const monday of gridWeeks()) {
+          for (let i = 0; i < 7; i++) {
+            const t = monday + i * DAY;
+            const has = incidents.some((e) => e.start <= t && e.end >= t);
+            mini.append(el("span", {
+              class: [new Date(t).getUTCMonth() !== d.getUTCMonth() ? "out" : "", t === TODAY ? "is-today" : "", has ? "has" : ""].join(" "),
+              text: new Date(t).getUTCDate(),
+            }));
+          }
+        }
+      }
+
+      // ---------- Event card ----------
+      // "Wed, Dec 9 · 16:11 UTC", then the same moment in the viewer's own time zone.
+      const LOCAL = new Intl.DateTimeFormat(undefined, {
+        weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+      });
+      function whenCell(day, time) {
+        if (time == null) return el("dd", { text: fmtLong(day) });
+        const d = new Date(time);
+        const hhmm = String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+        return el("dd", {}, [
+          el("span", { text: fmtLong(time - (time % DAY)) + " · " + hhmm + " UTC" }),
+          el("span", { class: "local", text: LOCAL.format(d) + " (your time)" }),
+        ]);
+      }
+
+      function openCard(e) {
+        const kind = KIND[e.kind];
+        const [label, color] = STATUS[e.status] || [];
+        const isIncident = e.kind !== "holiday";
+        const doneLabel = "Resolved";
+        const when = e.kind === "holiday" ? fmtLong(e.start)
+          : e.open ? "Live · Day " + liveDay(e)
+          : doneLabel;
+
+        // Started always; Resolved only once the incident has a resolved date.
+        const dates = isIncident ? el("dl", { class: "dates" }, [
+          el("dt", { text: "Started" }), whenCell(e.start, e.startTime),
+          e.resolvedAt ? el("dt", { text: "Resolved" }) : null,
+          e.resolvedAt ? whenCell(e.resolvedAt, e.resolvedTime) : null,
+          duration(e) ? el("dt", { text: "Duration" }) : null,
+          duration(e) ? el("dd", {}, [
+            el("span", { class: "dur", text: duration(e) }),
+            e.open ? el("span", { class: "local", text: "and counting" }) : null,
+          ]) : null,
+        ]) : null;
+
+        fill(document.getElementById("card-body"),
+          logo(e) || emoji(e) || el("span", { class: "swatch", style: "--c: " + kind.color }),
+          el("div", {}, [
+            el("h3", { id: "card-title", text: e.title }),
+            when ? el("p", { class: "sub" }, e.kind === "holiday" ? [when]
+              : e.open ? [el("span", { class: "live-tag" }, [el("span", { class: "live" }), when])]
+              : [el("span", { class: "done-tag" }, [el("span", { class: "done", text: "✓" }), when])]) : null,
+          ]),
+          isIncident ? el("span", { class: "card-icon", text: "◷" }) : null,
+          dates,
+          label ? el("span", { class: "card-icon", text: "◉" }) : null,
+          label ? el("p", {}, [el("span", { class: "badge", style: "--c: " + color, text: label })]) : null,
+          el("span", { class: "card-icon", text: "≡" }),
+          el("div", { class: "what" }, [
+            el("p", { class: "lead", text: e.summary }),
+            e.details ? el("h4", { text: "What happened" }) : null,
+            e.details ? el("p", { class: "details", text: e.details }) : null,
+          ]),
+          el("span", { class: "card-icon", text: "▣" }),
+          el("p", { class: "sub", style: "margin: 0", text: kind.label }),
+          isIncident ? el("span", { class: "card-icon", text: "↗" }) : null,
+          !isIncident ? null : e.source
+            ? el("p", {}, [el("a", { class: "src", href: e.source, target: "_blank", rel: "noopener", text: "Learn more on the status page ↗" })])
+            : el("p", { class: "sub", style: "margin: 0", text: "No public source linked yet." }),
+        );
+        document.getElementById("card").showModal();
+      }
+
+      function openDay(t) {
+        const evs = visible().filter((e) => e.start <= t && e.end >= t);
+        fill(document.getElementById("card-body"),
+          el("span"),
+          el("h3", { id: "card-title", text: fmtLong(t) }),
+          el("span"),
+          el("ul", { class: "day-list" }, evs.map((e) => el("li", {}, [
+            evButton(e, e.open && e.end === TODAY ? "ongoing" : "", ""),
+          ]))),
+        );
+        document.getElementById("card").showModal();
+      }
+
+      const card = document.getElementById("card");
+      document.getElementById("card-close").addEventListener("click", () => card.close());
+      card.addEventListener("click", (ev) => { if (ev.target === card) card.close(); });
+
+      // ---------- Navigation ----------
+      function render() {
+        const d = new Date(state.month);
+        document.getElementById("title").textContent = MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+        renderMonth();
+        renderMini();
+        history.replaceState(null, "", "#" + d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"));
+      }
+
+      function shift(n) {
+        const d = new Date(state.month);
+        state.month = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1);
+        render();
+      }
+
+      function goToday() {
+        state.month = Date.UTC(now.getFullYear(), now.getMonth(), 1);
+        render();
+      }
+
+
+      document.getElementById("prev").addEventListener("click", () => shift(-1));
+      document.getElementById("next").addEventListener("click", () => shift(1));
+      document.getElementById("mini-prev").addEventListener("click", () => shift(-1));
+      document.getElementById("mini-next").addEventListener("click", () => shift(1));
+      document.getElementById("today").addEventListener("click", goToday);
+      // Phone sidebar: opens over the page, so it needs its own ways out.
+      const menuBtn = document.getElementById("menu");
+      function setSide(open) {
+        document.body.classList.toggle("side-open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+        if (open) document.getElementById("side-close").focus();
+        else menuBtn.focus();
+      }
+      menuBtn.addEventListener("click", () => setSide(true));
+      document.getElementById("side-close").addEventListener("click", () => setSide(false));
+      document.getElementById("side-backdrop").addEventListener("click", () => setSide(false));
+
+      document.querySelectorAll("#cals input").forEach((box) => {
+        box.checked = !state.hidden.has(box.dataset.kind);
+        box.addEventListener("change", () => {
+          box.checked ? state.hidden.delete(box.dataset.kind) : state.hidden.add(box.dataset.kind);
+          persist();
+          render();
+        });
+      });
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && document.body.classList.contains("side-open")) { setSide(false); return; }
+        if (ev.metaKey || ev.ctrlKey || ev.altKey || card.open || /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
+        const keys = { t: goToday, j: () => shift(1), n: () => shift(1), k: () => shift(-1), p: () => shift(-1) };
+        if (keys[ev.key]) { ev.preventDefault(); keys[ev.key](); }
+      });
+
+      document.getElementById("copy-link").addEventListener("click", () => {
+        const label = document.getElementById("copy-label");
+        navigator.clipboard.writeText("https://purutuladhar.com/incident-calendar/").then(() => {
+          label.textContent = "Copied!";
+          setTimeout(() => (label.textContent = "Copy link"), 1500);
+        });
+      });
+
+      fetch("incidents.json", { cache: "no-cache" })
+        .then((r) => r.json())
+        .then((data) => {
+          state.events = buildEvents(data.incidents);
+          renderStats(state.events.filter((e) => e.kind !== "holiday"));
+          render();
+        })
+        .catch(() => {
+          document.getElementById("month").replaceChildren(
+            el("p", { class: "empty", style: "padding: 1rem", text: "Couldn't load the incident log. Ironic." }));
+        });
+    })();
+  </script>
+</body>
+
+</html>

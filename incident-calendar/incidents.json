@@ -1,0 +1,31 @@
+{
+  "_readme": "One entry per incident. start/end: YYYY-MM-DD, or an exact UTC time like 2026-12-13T17:20:00Z (shown in UTC and the reader's local time). end: null while it is not resolved (the page draws it up to today). kind: security | outage (major outages only; degraded service and minor incidents are not tracked). status: ongoing | resolved. summary: one line. details: a short 'what happened', written from the vendor's own status page or post-incident review. icon: path to a logo in icons/ or null. source: a public URL (status page incident, postmortem, vendor advisory) or null.",
+  "incidents": [
+    {
+      "id": "2026-12-hashicorp-hcp-terraform",
+      "vendor": "HashiCorp",
+      "product": "HCP Terraform",
+      "kind": "security",
+      "status": "ongoing",
+      "start": "2026-12-09T16:11:55Z",
+      "end": null,
+      "summary": "Unauthorized access found in HCP Terraform. The service is suspended.",
+      "details": "HashiCorp found unauthorized access inside HCP Terraform (formerly Terraform Cloud) and suspended the service to contain it. A small subset of customers were impacted and have been notified directly. Self-managed products (Terraform, Vault, Consul, Nomad, Packer, Boundary) are not affected, and HashiCorp found no evidence that published releases were compromised. As of the Dec 11 update, HCP Terraform is still suspended while HashiCorp hardens it before restoring service.",
+      "source": "https://status.hashicorp.com/incidents/01M9DS6RZCX399J3JDHHHVJ65W",
+      "icon": "icons/hashicorp-terraform.svg"
+    },
+    {
+      "id": "2026-12-microsoft-azure-storage",
+      "vendor": "Microsoft",
+      "product": "Azure Storage",
+      "kind": "outage",
+      "status": "resolved",
+      "start": "2026-12-13T17:20:00Z",
+      "end": "2026-12-14T04:30:00Z",
+      "summary": "Azure Storage failed across multiple regions, taking VMs and databases with it.",
+      "details": "From 17:20 UTC on Dec 13 to 04:30 UTC on Dec 14, part of Azure Storage failed across multiple regions. Some storage resources became unavailable, and virtual machines and database services that depend on them were disrupted. Microsoft traced it to the Host Agent (RDAgent) on storage servers crashing or failing to start, with signs of memory corruption, and found no evidence of a cyberattack. Microsoft paused deployments and rolled out a recovery procedure; a preliminary post-incident review is due within 72 hours (tracking ID YG6T-SK8).",
+      "source": "https://azure.status.microsoft/en-us/status/history/",
+      "icon": "icons/azure.svg"
+    }
+  ]
+}
