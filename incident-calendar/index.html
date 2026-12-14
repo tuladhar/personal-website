@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description"
-    content="Incident Calendar: a week-by-week log of the big cloud and DevOps incidents. Last week Terraform, this week Azure. What's next?" />
+    content="Incident Calendar: the big cloud and DevOps incidents on a calendar. Last week Terraform, this week Azure. What's next?" />
   <meta name="author" content="Puru Tuladhar" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="theme-color" content="#0d1117" />
@@ -18,7 +18,7 @@
   <meta property="og:site_name" content="Puru Tuladhar" />
   <meta property="og:title" content="Incident Calendar | Puru Tuladhar" />
   <meta property="og:description"
-    content="Last week Terraform. This week Azure. Next week…? A week-by-week log of the big cloud incidents." />
+    content="Last week Terraform. This week Azure. Next week…? The big cloud incidents, on a calendar." />
   <meta property="og:url" content="https://purutuladhar.com/incident-calendar/" />
   <meta property="og:image" content="https://purutuladhar.com/incident-calendar/og.png" />
   <meta property="og:image:width" content="1200" />
@@ -37,15 +37,16 @@
       color-scheme: dark;
       --bg: #0d1117;
       --panel: #161b22;
-      --panel-2: #11161d;
-      --line: #30363d;
+      --line: #262c35;
+      --line-strong: #30363d;
       --text: #e6edf3;
       --muted: #8b949e;
-      --red: #f85149;
-      --amber: #d29922;
-      --blue: #58a6ff;
-      --green: #3fb950;
-      --purple: #bc8cff;
+      --faint: #5c6570;
+      --today: #8ab4f8;
+      --security: #a371f7;
+      --outage: #f85149;
+      --degraded: #d29922;
+      --holiday: #3fb950;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
@@ -54,296 +55,296 @@
 
     * { box-sizing: border-box; }
 
+    [hidden] { display: none !important; }
+
+    html, body { height: 100%; }
+
     body {
-      min-height: 100vh;
       margin: 0;
-      background:
-        radial-gradient(ellipse at 10% 0%, rgb(248 81 73 / 11%), transparent 34rem),
-        radial-gradient(ellipse at 95% 100%, rgb(210 153 34 / 9%), transparent 36rem),
-        var(--bg);
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      grid-template-columns: 16.5rem minmax(0, 1fr);
+      grid-template-areas: "top top" "side strip" "side main";
+      min-height: 100vh;
     }
 
     a { color: inherit; }
 
-    .page-shell {
-      width: min(62rem, calc(100% - 2rem));
-      margin: 0 auto;
-      padding-bottom: 4rem;
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
     }
-
-    .site-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.25rem 0;
-    }
-
-    .back-link {
-      color: #bfdbfe;
-      font-size: 0.92rem;
-      font-weight: 750;
-      text-decoration: none;
-    }
-
-    .back-link:hover { color: #fff; }
 
     .mono { font-family: var(--mono); }
 
-    .eyebrow {
+    /* ---------- Top bar ---------- */
+    .topbar {
+      grid-area: top;
       display: flex;
       align-items: center;
-      gap: 0.7rem;
-      margin: 2.5rem 0 1rem;
-      color: var(--red);
-      font-size: 0.85rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
+      gap: 0.75rem;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--line);
     }
 
-    .pulse {
-      width: 0.7rem;
-      height: 0.7rem;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 14.5rem;
+      text-decoration: none;
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .brand-icon {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      padding-top: 0.35rem;
+      border-radius: 0.35rem;
+      background: #fff;
+      color: var(--outage);
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      overflow: hidden;
+    }
+
+    .brand-icon::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 0.5rem;
+      background: var(--outage);
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.4rem;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: #1c2129; }
+
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border: 0;
       border-radius: 50%;
-      background: var(--red);
-      box-shadow: 0 0 0 0 rgb(248 81 73 / 60%);
+      background: transparent;
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .icon-btn:hover { background: #1c2129; }
+
+    .month-title {
+      margin: 0 0 0 0.25rem;
+      font-size: 1.35rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .spacer { flex: 1; }
+
+    .views {
+      display: flex;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.4rem;
+      overflow: hidden;
+    }
+
+    .views button {
+      padding: 0.45rem 0.9rem;
+      border: 0;
+      background: transparent;
+      font-size: 0.88rem;
+    }
+
+    .views button[aria-pressed="true"] {
+      background: #1f2a3a;
+      color: var(--today);
+    }
+
+    .home-link {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .home-link:hover { color: var(--text); }
+
+    /* ---------- Headline strip ---------- */
+    .strip {
+      grid-area: strip;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.9rem;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.95rem;
+    }
+
+    .strip strong { font-weight: 700; }
+    .strip .dim { color: var(--muted); }
+
+    .pulse {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--outage);
       animation: pulse 1.8s infinite;
     }
 
     @keyframes pulse {
-      70% { box-shadow: 0 0 0 0.7rem rgb(248 81 73 / 0%); }
-      100% { box-shadow: 0 0 0 0 rgb(248 81 73 / 0%); }
+      0% { box-shadow: 0 0 0 0 rgb(248 81 73 / 60%); }
+      70%, 100% { box-shadow: 0 0 0 0.55rem rgb(248 81 73 / 0%); }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .pulse { animation: none; }
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2.4rem, 7vw, 4.6rem);
-      line-height: 1.04;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-    }
-
-    h1 .dim { color: var(--muted); }
-
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin: 2rem 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .stat {
-      padding: 0.8rem 1.1rem;
-      border: 1px solid var(--line);
-      border-radius: 0.8rem;
-      background: rgb(22 27 34 / 70%);
-    }
-
-    .stat b {
-      display: block;
-      font-family: var(--mono);
-      font-size: 1.6rem;
-    }
-
-    .stat span {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .stat.alert b { color: var(--red); }
-
-    .weeks {
+    /* ---------- Sidebar ---------- */
+    .side {
+      grid-area: side;
       display: flex;
       flex-direction: column;
-      gap: 1rem;
-      margin: 2.5rem 0 0;
-      padding: 0;
-      list-style: none;
+      gap: 1.5rem;
+      padding: 1rem 1rem 1.5rem;
+      overflow-y: auto;
     }
 
-    .week {
+    .create {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.95rem 1.4rem 0.95rem 1.1rem;
+      border-radius: 1rem;
+      background: #1f2a3a;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 50%);
+    }
+
+    .create:hover { background: #26344a; }
+    .create .plus { font-size: 1.6rem; line-height: 1; color: var(--outage); }
+
+    .mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .mini-head > span:last-child { display: flex; }
+
+    .mini-head .icon-btn { width: 1.8rem; height: 1.8rem; font-size: 1rem; }
+
+    .mini {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    .mini span {
       position: relative;
       display: grid;
-      grid-template-columns: 9.5rem minmax(0, 1fr);
-      gap: 1.5rem;
-      padding: 1.5rem 1.6rem 1.5rem 2rem;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 1rem;
-      background: var(--panel);
+      place-items: center;
+      aspect-ratio: 1;
+      border-radius: 50%;
     }
 
-    .week::before {
+    .mini .wd { color: var(--muted); font-weight: 600; }
+    .mini .out { color: var(--faint); }
+    .mini .is-today { background: var(--today); color: #0d1117; font-weight: 700; }
+
+    .mini .has::after {
       content: "";
       position: absolute;
-      inset: 0 auto 0 0;
-      width: 0.4rem;
-      background: var(--accent, var(--line));
+      bottom: 0.1rem;
+      width: 0.25rem;
+      height: 0.25rem;
+      border-radius: 50%;
+      background: var(--outage);
     }
 
-    .week.is-now { box-shadow: 0 0 0 1px var(--amber); }
-
-    .week.is-next {
-      border-style: dashed;
-      background: var(--panel-2);
+    .side h2 {
+      margin: 0 0 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
     }
 
-    .week.is-next::before {
-      background: repeating-linear-gradient(45deg, var(--muted) 0 8px, transparent 8px 16px);
-    }
+    .cals { margin: 0; padding: 0; list-style: none; }
 
-    .week-label b {
-      display: block;
-      font-size: 1.3rem;
-    }
-
-    .week-label span {
-      display: block;
-      color: var(--muted);
-      font-size: 0.85rem;
-      line-height: 1.6;
-    }
-
-    .week-label .tag-now {
-      display: inline-block;
-      margin-top: 0.4rem;
-      padding: 0.1rem 0.5rem;
+    .cals label {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.35rem 0.4rem;
       border-radius: 0.3rem;
-      background: rgb(210 153 34 / 15%);
-      color: var(--amber);
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-    }
-
-    .incidents {
-      display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .incident {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.4rem 1rem;
-      align-items: center;
-    }
-
-    .incident h2 {
-      margin: 0;
-      font-size: clamp(1.35rem, 3vw, 1.9rem);
-      font-weight: 750;
-    }
-
-    .incident p {
-      grid-column: 1 / -1;
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .meta {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      align-items: center;
-      font-size: 0.8rem;
-    }
-
-    .chip {
-      padding: 0.15rem 0.55rem;
-      border: 1px solid currentColor;
-      border-radius: 999px;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .kind-security { color: var(--purple); }
-    .kind-outage { color: var(--red); }
-    .kind-degraded { color: var(--amber); }
-
-    .source { color: var(--blue); }
-
-    .badge {
-      justify-self: end;
-      white-space: nowrap;
-      padding: 0.45rem 0.9rem;
-      border-radius: 999px;
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--c);
-      background: color-mix(in srgb, var(--c) 13%, transparent);
-      border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
-    }
-
-    .status-ongoing { --c: var(--red); }
-    .status-investigating { --c: var(--amber); }
-    .status-monitoring { --c: var(--blue); }
-    .status-resolved { --c: var(--green); }
-    .status-pending { --c: var(--muted); border-style: dashed; }
-
-    .quiet {
-      margin: 0;
-      color: var(--muted);
-      font-style: italic;
-      align-self: center;
-    }
-
-    .incident p.mystery {
-      grid-column: 1;
-      margin: 0;
-      font-family: var(--mono);
-      font-size: clamp(2rem, 6vw, 3.4rem);
-      letter-spacing: 0.4em;
-      color: #c9d1d9;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin: 2.5rem 0 0;
-    }
-
-    .btn {
-      padding: 0.75rem 1.1rem;
-      border: 1px solid var(--line);
-      border-radius: 0.6rem;
-      background: var(--panel);
-      color: var(--text);
-      font: inherit;
-      font-size: 0.92rem;
-      font-weight: 650;
-      text-decoration: none;
+      font-size: 0.88rem;
       cursor: pointer;
     }
 
-    .btn:hover { border-color: var(--muted); }
-    .btn.primary { background: #0a66c2; border-color: #0a66c2; }
-    .btn.primary:hover { background: #0b5cad; }
+    .cals label:hover { background: #1c2129; }
 
-    .prompt {
-      margin: 3rem 0 0;
+    .cals input {
+      width: 1.05rem;
+      height: 1.05rem;
+      margin: 0;
+      accent-color: var(--c);
+    }
+
+    .stats { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+
+    .stats li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .stats b {
+      min-width: 1.8rem;
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .stats .alert b { color: var(--outage); }
+
+    .side-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .side-actions .btn { font-size: 0.82rem; padding: 0.45rem 0.75rem; }
+
+    .side-foot {
+      margin-top: auto;
       color: #7ee787;
       font-family: var(--mono);
+      font-size: 0.8rem;
     }
 
     .cursor {
       display: inline-block;
-      width: 0.6em;
-      height: 1.1em;
-      margin-left: 0.3rem;
+      width: 0.55em;
+      height: 1.05em;
+      margin-left: 0.25rem;
       vertical-align: -0.2em;
       background: #7ee787;
       animation: blink 1.1s steps(1) infinite;
@@ -351,112 +352,442 @@
 
     @keyframes blink { 50% { opacity: 0; } }
 
-    .footnote {
-      margin: 1rem 0 0;
-      color: var(--muted);
-      font-size: 0.85rem;
+    @media (prefers-reduced-motion: reduce) {
+      .pulse, .cursor { animation: none; }
     }
 
-    @media (max-width: 640px) {
-      .week { grid-template-columns: 1fr; gap: 0.9rem; }
-      .incident { grid-template-columns: 1fr; }
-      .badge { justify-self: start; }
+    /* ---------- Month grid ---------- */
+    main {
+      grid-area: main;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    .dow {
+      display: grid;
+      grid-template-columns: 2.4rem repeat(7, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .dow span { padding: 0.45rem 0; }
+
+    .month {
+      flex: 1;
+      display: grid;
+      grid-auto-rows: minmax(7.2rem, 1fr);
+      min-height: 0;
+    }
+
+    .week {
+      display: grid;
+      grid-template-columns: 2.4rem repeat(7, minmax(0, 1fr));
+      grid-template-rows: 2rem repeat(3, 1.55rem) 1.4rem 1fr;
+      row-gap: 0.15rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wk {
+      grid-row: 1 / -1;
+      grid-column: 1;
+      padding-top: 0.55rem;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-align: center;
+    }
+
+    .day {
+      grid-row: 1 / -1;
+      border-left: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .day .num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 1.7rem;
+      height: 1.7rem;
+      margin-top: 0.25rem;
+      padding: 0 0.3rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .day.out .num { color: var(--faint); }
+    .day.weekend { background: rgb(255 255 255 / 1.2%); }
+    .day.is-today .num { background: var(--today); color: #0d1117; font-weight: 700; }
+
+    .ev {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+      margin: 0 0.25rem;
+      padding: 0 0.5rem;
+      border: 0;
+      border-radius: 0.3rem;
+      background: var(--c);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .ev:hover { filter: brightness(1.12); }
+    .ev:focus-visible { outline: 2px solid var(--today); outline-offset: 1px; }
+    .ev .t { overflow: hidden; text-overflow: ellipsis; }
+    .ev.one-day .s { display: none; }
+    .ev .s { opacity: 0.8; font-family: var(--mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.05em; }
+
+    .ev.cont-l { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    .ev.cont-r { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+    /* Ongoing: the bar fades out at today, it hasn't ended. */
+    .ev.ongoing:not(.cont-r) {
+      margin-right: 0;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      background: linear-gradient(90deg, var(--c) calc(100% - 2.5rem), color-mix(in srgb, var(--c) 25%, transparent));
+    }
+
+    .ev.kind-holiday {
+      background: transparent;
+      color: var(--holiday);
+      font-weight: 500;
+    }
+
+    .ev.kind-holiday::before {
+      content: "";
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: var(--holiday);
+    }
+
+    .ev.kind-mystery {
+      justify-content: center;
+      background: repeating-linear-gradient(45deg, #1c2129 0 8px, #161b22 8px 16px);
+      border: 1px dashed var(--muted);
+      color: #c9d1d9;
+      font-family: var(--mono);
+      letter-spacing: 0.3em;
+    }
+
+    .more {
+      z-index: 1;
+      margin: 0 0.25rem;
+      padding: 0 0.5rem;
+      border: 0;
+      border-radius: 0.3rem;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .more:hover { background: #1c2129; color: var(--text); }
+
+    /* ---------- Agenda ---------- */
+    .agenda {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem 1rem 2rem;
+    }
+
+    .ag-day {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: 1rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ag-date { display: flex; align-items: baseline; gap: 0.4rem; }
+    .ag-date b { font-size: 1.5rem; font-weight: 500; }
+    .ag-date span { color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; }
+    .ag-day.is-today .ag-date b { color: var(--today); }
+
+    .ag-list { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+
+    .ag-ev {
+      display: grid;
+      grid-template-columns: 0.75rem 8.5rem minmax(0, 1fr);
+      gap: 0.75rem;
+      align-items: center;
+      width: 100%;
+      padding: 0.45rem 0.5rem;
+      border: 0;
+      border-radius: 0.4rem;
+      background: transparent;
+      text-align: left;
+    }
+
+    .ag-ev:hover { background: #1c2129; }
+    .ag-ev .dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--c); }
+    .ag-ev .when { color: var(--muted); font-size: 0.82rem; }
+    .ag-ev .what { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .empty { margin: 2rem 0; color: var(--muted); font-style: italic; }
+
+    /* ---------- Event card ---------- */
+    dialog {
+      width: min(28rem, calc(100% - 2rem));
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 0.9rem;
+      background: #1c2129;
+      color: var(--text);
+      box-shadow: 0 12px 40px rgb(0 0 0 / 55%);
+    }
+
+    dialog::backdrop { background: rgb(0 0 0 / 35%); }
+
+    .card-top { display: flex; justify-content: flex-end; padding: 0.4rem 0.4rem 0; }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 1.1rem minmax(0, 1fr);
+      gap: 0.9rem 1.1rem;
+      padding: 0 1.5rem 1.5rem;
+    }
+
+    .swatch { width: 1rem; height: 1rem; margin-top: 0.4rem; border-radius: 0.25rem; background: var(--c); }
+    .card-body h3 { margin: 0; font-size: 1.45rem; font-weight: 500; }
+    .card-body .sub { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .card-icon { color: var(--muted); text-align: center; }
+    .card-body p { margin: 0; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--c);
+      border-radius: 999px;
+      color: var(--c);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .card-body .src { color: var(--today); }
+
+    /* ---------- Small screens ---------- */
+    .menu-btn { display: none; }
+
+    @media (max-width: 860px) {
+      body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "top" "strip" "main";
+      }
+
+      .side {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 10;
+        width: 17rem;
+        background: var(--panel);
+        box-shadow: 4px 0 24px rgb(0 0 0 / 50%);
+        transform: translateX(-105%);
+        transition: transform 0.2s;
+      }
+
+      body.side-open .side { transform: none; }
+      .menu-btn { display: grid; }
+      .brand { min-width: 0; }
+      .brand-name, .home-link { display: none; }
+      main { border-left: 0; }
+      .month-title { font-size: 1.1rem; }
+      .topbar { gap: 0.35rem; padding: 0.5rem; }
+      .btn.today { padding: 0.4rem 0.7rem; }
+      .ag-ev { grid-template-columns: 0.75rem minmax(0, 1fr); }
+      .ag-ev .when { grid-column: 2; grid-row: 2; }
+      .views button { padding: 0.4rem 0.55rem; font-size: 0.8rem; }
+    }
+
+    @media (max-width: 480px) {
+      .brand { display: none; }
+      .month-title { font-size: 1rem; }
+      .views button[aria-pressed="true"] { display: none; }
     }
   </style>
 </head>
 
 <body>
-  <div class="page-shell">
-    <header class="site-header">
-      <a class="back-link" href="../index.html">← Back to home</a>
-    </header>
+  <header class="topbar">
+    <button class="icon-btn menu-btn" type="button" id="menu" aria-label="Open menu">☰</button>
+    <a class="brand" href="./" aria-label="Incident Calendar">
+      <span class="brand-icon" aria-hidden="true">!</span>
+      <span class="brand-name">Incident Calendar</span>
+    </a>
+    <button class="btn today" type="button" id="today" title="Today (t)">Today</button>
+    <button class="icon-btn" type="button" id="prev" aria-label="Previous month" title="Previous month (k)">‹</button>
+    <button class="icon-btn" type="button" id="next" aria-label="Next month" title="Next month (j)">›</button>
+    <h1 class="month-title" id="title" aria-live="polite">December 2026</h1>
+    <span class="spacer"></span>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="month" aria-pressed="true" title="Month (m)">Month</button>
+      <button type="button" data-view="agenda" aria-pressed="false" title="Agenda (a)">Agenda</button>
+    </div>
+    <a class="home-link" href="../index.html">← purutuladhar.com</a>
+  </header>
 
-    <main>
-      <p class="eyebrow mono"><span class="pulse" aria-hidden="true"></span><span id="eyebrow">Incident calendar</span></p>
-      <h1 id="headline">Last week Terraform.<br />This week Azure.<br /><span class="dim">Next week…?</span></h1>
-
-      <ul class="stats" id="stats" aria-label="Summary"></ul>
-
-      <ol class="weeks" id="weeks" aria-label="Incidents by week">
-        <noscript>
-          <li class="week"><p class="quiet">Turn on JavaScript to see the calendar, or read
-            <a href="incidents.json">incidents.json</a>.</p></li>
-        </noscript>
-      </ol>
-
-      <div class="actions">
-        <a class="btn primary" id="share-linkedin" target="_blank" rel="noopener"
-          href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fpurutuladhar.com%2Fincident-calendar%2F">Share on LinkedIn</a>
-        <button class="btn" type="button" id="copy-link">Copy link</button>
-        <a class="btn" target="_blank" rel="noopener"
-          href="https://github.com/tuladhar/personal-website/edit/main/incident-calendar/incidents.json">Add an incident (PR)</a>
-      </div>
-
-      <p class="prompt">$ oncall --holidays<span class="cursor" aria-hidden="true"></span></p>
-      <p class="footnote">Place your bets for next week in the comments. And hug your SREs.</p>
-    </main>
+  <div class="strip" id="strip">
+    <span class="pulse" aria-hidden="true"></span>
+    <span>Last week <strong>Terraform</strong>.</span>
+    <span>This week <strong>Azure</strong>.</span>
+    <span class="dim">Next week…?</span>
   </div>
+
+  <aside class="side" id="side">
+    <a class="create" target="_blank" rel="noopener"
+      href="https://github.com/tuladhar/personal-website/edit/main/incident-calendar/incidents.json">
+      <span class="plus" aria-hidden="true">+</span> Report incident
+    </a>
+
+    <section aria-label="Mini calendar">
+      <div class="mini-head">
+        <span id="mini-title">December 2026</span>
+        <span>
+          <button class="icon-btn" type="button" id="mini-prev" aria-label="Previous month">‹</button>
+          <button class="icon-btn" type="button" id="mini-next" aria-label="Next month">›</button>
+        </span>
+      </div>
+      <div class="mini" id="mini"></div>
+    </section>
+
+    <section>
+      <h2>Calendars</h2>
+      <ul class="cals" id="cals">
+        <li><label style="--c: var(--security)"><input type="checkbox" data-kind="security" checked /> Security incidents</label></li>
+        <li><label style="--c: var(--outage)"><input type="checkbox" data-kind="outage" checked /> Outages</label></li>
+        <li><label style="--c: var(--degraded)"><input type="checkbox" data-kind="degraded" checked /> Degraded service</label></li>
+        <li><label style="--c: var(--holiday)"><input type="checkbox" data-kind="holiday" checked /> Code freezes &amp; holidays</label></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>On-call board</h2>
+      <ul class="stats" id="stats"></ul>
+    </section>
+
+    <div class="side-actions">
+      <a class="btn" target="_blank" rel="noopener"
+        href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fpurutuladhar.com%2Fincident-calendar%2F">Share on LinkedIn</a>
+      <button class="btn" type="button" id="copy-link">Copy link</button>
+    </div>
+
+    <p class="side-foot">$ oncall --holidays<span class="cursor" aria-hidden="true"></span></p>
+  </aside>
+
+  <main>
+    <div class="dow" id="dow" aria-hidden="true">
+      <span>WK</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+    </div>
+    <div class="month" id="month" role="grid" aria-label="Month view">
+      <noscript><p class="empty" style="padding: 1rem">Turn on JavaScript to see the calendar, or read
+        <a href="incidents.json">incidents.json</a>.</p></noscript>
+    </div>
+    <div class="agenda" id="agenda" hidden></div>
+  </main>
+
+  <dialog id="card" aria-labelledby="card-title">
+    <div class="card-top">
+      <button class="icon-btn" type="button" id="card-close" aria-label="Close">×</button>
+    </div>
+    <div class="card-body" id="card-body"></div>
+  </dialog>
 
   <script>
     (function () {
       const DAY = 86400000;
-      const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+        "August", "September", "October", "November", "December"];
+      const WD = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+      const KIND = {
+        security: { color: "var(--security)", label: "Security incident" },
+        outage: { color: "var(--outage)", label: "Outage" },
+        degraded: { color: "var(--degraded)", label: "Degraded service" },
+        holiday: { color: "var(--holiday)", label: "Code freeze & holidays" },
+        mystery: { color: "var(--muted)", label: "Prediction" },
+      };
       const STATUS = {
-        ongoing: "● ONGOING",
-        investigating: "● INVESTIGATING",
-        monitoring: "● MONITORING",
-        resolved: "● RESOLVED",
+        ongoing: ["ONGOING", "var(--outage)"],
+        investigating: ["INVESTIGATING", "var(--degraded)"],
+        monitoring: ["MONITORING", "var(--today)"],
+        resolved: ["RESOLVED", "var(--holiday)"],
+        pending: ["PENDING", "var(--muted)"],
       };
 
-      // Dates are handled as UTC midnights so week maths never drifts with time zones.
-      function parseDay(s) {
-        const [y, m, d] = s.split("-").map(Number);
-        return Date.UTC(y, m - 1, d);
-      }
-
-      function todayUTC() {
-        const n = new Date();
-        return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
-      }
-
-      function mondayOf(t) {
-        const dow = (new Date(t).getUTCDay() + 6) % 7; // Monday = 0
-        return t - dow * DAY;
-      }
+      // All dates are UTC midnights, so nothing drifts with the reader's time zone.
+      const parseDay = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+      const now = new Date();
+      const TODAY = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const dow = (t) => (new Date(t).getUTCDay() + 6) % 7; // Monday = 0
+      const mondayOf = (t) => t - dow(t) * DAY;
+      const fmtShort = (t) => MONTHS[new Date(t).getUTCMonth()].slice(0, 3) + " " + new Date(t).getUTCDate();
+      const fmtLong = (t) => {
+        const d = new Date(t);
+        return WD[d.getUTCDay()].charAt(0) + WD[d.getUTCDay()].slice(1).toLowerCase() + ", " + fmtShort(t);
+      };
 
       function isoWeek(t) {
-        const d = new Date(t);
-        const thursday = t + (3 - ((d.getUTCDay() + 6) % 7)) * DAY;
+        const thursday = t + (3 - dow(t)) * DAY;
         const yearStart = Date.UTC(new Date(thursday).getUTCFullYear(), 0, 1);
         return 1 + Math.floor((thursday - yearStart) / DAY / 7);
-      }
-
-      function fmt(t) {
-        const d = new Date(t);
-        return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate();
-      }
-
-      function range(monday) {
-        const sunday = monday + 6 * DAY;
-        const a = new Date(monday), b = new Date(sunday);
-        return a.getUTCMonth() === b.getUTCMonth()
-          ? fmt(monday) + " – " + b.getUTCDate()
-          : fmt(monday) + " – " + fmt(sunday);
       }
 
       function el(tag, attrs, children) {
         const node = document.createElement(tag);
         for (const [k, v] of Object.entries(attrs || {})) {
           if (k === "text") node.textContent = v;
+          else if (k === "on") node.addEventListener("click", v);
           else node.setAttribute(k, v);
         }
-        for (const c of children || []) node.append(c);
+        for (const c of children || []) if (c != null) node.append(c);
         return node;
       }
 
-      function names(list) {
-        const ps = [...new Set(list.map((i) => i.product))];
-        return ps.length <= 2 ? ps.join(" & ") : ps.slice(0, -1).join(", ") + " & " + ps.at(-1);
+      // ---------- State ----------
+      const saved = JSON.parse(localStorage.getItem("incal") || "{}");
+      const state = {
+        month: Date.UTC(now.getFullYear(), now.getMonth(), 1),
+        view: saved.view || (matchMedia("(max-width: 640px)").matches ? "agenda" : "month"),
+        hidden: new Set(saved.hidden || []),
+        events: [],
+      };
+      const persist = () => localStorage.setItem("incal", JSON.stringify({ view: state.view, hidden: [...state.hidden] }));
+
+      const hash = location.hash.match(/^#(\d{4})-(\d{2})$/);
+      if (hash) state.month = Date.UTC(+hash[1], +hash[2] - 1, 1);
+
+      // ---------- Events ----------
+      function holidaysAround(year) {
+        const list = [];
+        for (const y of [year - 1, year, year + 1]) {
+          list.push(
+            { id: "xmas-" + y, title: "Christmas Day", start: Date.UTC(y, 11, 25), end: Date.UTC(y, 11, 25), kind: "holiday",
+              summary: "Code freeze is in effect. Probably. Hopefully." },
+            { id: "nye-" + y, title: "New Year's Eve", start: Date.UTC(y, 11, 31), end: Date.UTC(y, 11, 31), kind: "holiday",
+              summary: "Leap seconds, expiring certificates and year-rollover bugs say hi." },
+            { id: "ny-" + y, title: "New Year's Day", start: Date.UTC(y, 0, 1), end: Date.UTC(y, 0, 1), kind: "holiday",
+              summary: "Fresh year. Fresh incidents." },
+          );
+        }
+        return list;
       }
 
       function nextWeekNote(monday) {
@@ -466,123 +797,286 @@
           if (d.getUTCMonth() === 0 && d.getUTCDate() === 1) return "New Year's week. Fresh year, freshly expired certs?";
           if (d.getUTCDate() === 13 && d.getUTCDay() === 5) return "There's a Friday the 13th in there. Just saying.";
         }
-        return "Place your bets in the comments.";
+        return "Nobody knows yet. Place your bets.";
       }
 
-      function render(incidents) {
-        const thisMonday = mondayOf(todayUTC());
-        const lastMonday = thisMonday - 7 * DAY;
-        const nextMonday = thisMonday + 7 * DAY;
+      function buildEvents(incidents) {
+        const events = incidents.map((i) => {
+          const start = parseDay(i.start);
+          const open = i.status !== "resolved";
+          const end = i.end ? parseDay(i.end) : open ? Math.max(TODAY, start) : start;
+          return {
+            id: i.id,
+            title: i.vendor && !i.product.startsWith(i.vendor) ? i.vendor + " " + i.product : i.product,
+            short: i.product,
+            start, end, open,
+            kind: KIND[i.kind] ? i.kind : "outage",
+            status: i.status,
+            summary: i.summary,
+            source: i.source,
+          };
+        });
+        const nextMonday = mondayOf(TODAY) + 7 * DAY;
+        events.push({
+          id: "next-week", title: "???", start: nextMonday, end: nextMonday + 6 * DAY, kind: "mystery",
+          status: "pending", summary: nextWeekNote(nextMonday),
+        });
+        return events.concat(holidaysAround(new Date(TODAY).getUTCFullYear()));
+      }
 
-        const byWeek = new Map();
-        for (const inc of incidents) {
-          const w = mondayOf(parseDay(inc.week));
-          if (!byWeek.has(w)) byWeek.set(w, []);
-          byWeek.get(w).push(inc);
-        }
+      const visible = () => state.events.filter((e) => !state.hidden.has(e.kind));
 
-        // Headline
-        const last = byWeek.get(lastMonday) || [];
-        const now = byWeek.get(thisMonday) || [];
-        const h1 = document.getElementById("headline");
-        h1.replaceChildren(
-          document.createTextNode(last.length ? "Last week " + names(last) + "." : "Last week: quiet."),
-          el("br"),
-          document.createTextNode(now.length ? "This week " + names(now) + "." : "This week: too quiet."),
-          el("br"),
-          el("span", { class: "dim", text: "Next week…?" })
+      // ---------- Headline + stats ----------
+      function renderStrip(incidents) {
+        const thisMonday = mondayOf(TODAY), lastMonday = thisMonday - 7 * DAY;
+        const names = (from, to) => [...new Set(incidents
+          .filter((e) => e.start >= from && e.start < to).map((e) => e.short))];
+        const last = names(lastMonday, thisMonday), cur = names(thisMonday, thisMonday + 7 * DAY);
+        const part = (label, list, empty) => el("span", {}, list.length
+          ? [label + " ", el("strong", { text: list.join(" & ") }), "."]
+          : [label + ": " + empty]);
+        document.getElementById("strip").replaceChildren(
+          el("span", { class: "pulse", "aria-hidden": "true" }),
+          part("Last week", last, "quiet."),
+          part("This week", cur, "too quiet."),
+          el("span", { class: "dim", text: "Next week…?" }),
         );
 
-        const d = new Date(thisMonday);
-        document.getElementById("eyebrow").textContent =
-          "Incident calendar · " + ["January", "February", "March", "April", "May", "June", "July",
-            "August", "September", "October", "November", "December"][d.getUTCMonth()] + " " + d.getUTCFullYear();
-
-        // Stats
-        const open = incidents.filter((i) => i.status !== "resolved");
-        const latest = Math.max(...incidents.map((i) => parseDay(i.week)));
-        const daysSince = open.length ? 0 : Math.max(0, Math.round((todayUTC() - latest) / DAY));
-        const stats = document.getElementById("stats");
-        stats.replaceChildren(
-          el("li", { class: "stat" + (daysSince === 0 ? " alert" : "") }, [
-            el("b", { text: String(daysSince) }), el("span", { text: "days since last incident" })]),
-          el("li", { class: "stat" + (open.length ? " alert" : "") }, [
-            el("b", { text: String(open.length) }), el("span", { text: "still not resolved" })]),
-          el("li", { class: "stat" }, [
-            el("b", { text: String(incidents.length) }), el("span", { text: "incidents logged" })])
+        const open = incidents.filter((e) => e.open);
+        const latest = Math.max(...incidents.map((e) => e.end));
+        const since = open.length ? 0 : Math.max(0, Math.round((TODAY - latest) / DAY));
+        const longest = open.reduce((a, e) => Math.max(a, Math.round((TODAY - e.start) / DAY) + 1), 0);
+        const stat = (n, label, alert) => el("li", { class: alert ? "alert" : "" }, [el("b", { text: String(n) }), label]);
+        document.getElementById("stats").replaceChildren(
+          stat(since, "days since last incident", since === 0),
+          stat(open.length, "still not resolved", open.length > 0),
+          open.length ? stat(longest, "days, longest open incident", longest > 3) : null,
+          stat(incidents.length, "incidents logged", false),
         );
+      }
 
-        // Weeks: every week with incidents, plus this week, oldest first, then next week.
-        const weeks = new Set(byWeek.keys());
-        weeks.add(thisMonday);
-        const list = document.getElementById("weeks");
-        list.replaceChildren();
+      // ---------- Month view ----------
+      function gridStart() { return mondayOf(state.month); }
 
-        for (const w of [...weeks].filter((w) => w <= thisMonday).sort((a, b) => a - b)) {
-          const items = byWeek.get(w) || [];
-          const worst = items.find((i) => i.status === "ongoing") ? "var(--red)"
-            : items.find((i) => i.status !== "resolved") ? "var(--amber)"
-            : items.length ? "var(--green)" : "var(--line)";
+      function gridWeeks() {
+        const d = new Date(state.month);
+        const last = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0);
+        const weeks = [];
+        for (let w = gridStart(); w <= last; w += 7 * DAY) weeks.push(w);
+        return weeks;
+      }
 
-          const label = el("div", { class: "week-label mono" }, [
-            el("b", { text: "Week " + isoWeek(w) }),
-            el("span", { text: range(w) }),
-          ]);
-          if (w === thisMonday) label.append(el("span", { class: "tag-now", text: "THIS WEEK" }));
+      function evButton(e, cls, style) {
+        const status = e.kind === "holiday" || e.kind === "mystery" ? null
+          : el("span", { class: "s", text: (STATUS[e.status] || [e.status])[0] });
+        return el("button", {
+          type: "button",
+          class: "ev kind-" + e.kind + " " + cls,
+          style: "--c: " + KIND[e.kind].color + "; " + style,
+          title: e.title,
+          on: () => openCard(e),
+        }, [el("span", { class: "t", text: e.title }), status]);
+      }
 
-          let body;
-          if (!items.length) {
-            body = el("p", { class: "quiet", text: "No major incidents logged. Suspiciously quiet." });
-          } else {
-            body = el("ul", { class: "incidents" }, items.map((i) => {
-              const meta = el("div", { class: "meta" }, [
-                el("span", { class: "chip kind-" + i.kind, text: i.kind }),
-              ]);
-              if (i.source) {
-                meta.append(el("a", { class: "source", href: i.source, target: "_blank", rel: "noopener", text: "Source ↗" }));
-              }
-              return el("li", { class: "incident" }, [
-                el("h2", { text: i.vendor === i.product || i.product.startsWith(i.vendor) ? i.product : i.vendor + " " + i.product }),
-                el("span", { class: "badge status-" + i.status, text: STATUS[i.status] || i.status.toUpperCase() }),
-                el("p", { text: i.summary }),
-                meta,
-              ]);
-            }));
+      function renderMonth() {
+        const month = new Date(state.month).getUTCMonth();
+        const evs = visible().sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+        const LANES = 3;
+        const box = document.getElementById("month");
+        box.replaceChildren();
+
+        for (const monday of gridWeeks()) {
+          const sunday = monday + 6 * DAY;
+          const row = el("div", { class: "week", role: "row" }, [el("div", { class: "wk", text: isoWeek(monday) })]);
+
+          for (let i = 0; i < 7; i++) {
+            const t = monday + i * DAY;
+            const d = new Date(t);
+            row.append(el("div", {
+              class: "day" + (d.getUTCMonth() !== month ? " out" : "") + (t === TODAY ? " is-today" : "") + (i > 4 ? " weekend" : ""),
+              role: "gridcell",
+              "aria-label": fmtLong(t),
+              style: "grid-column: " + (i + 2),
+            }, [el("span", { class: "num", text: d.getUTCDate() === 1 ? fmtShort(t) : d.getUTCDate() })]));
           }
 
-          list.append(el("li", {
-            class: "week" + (w === thisMonday ? " is-now" : ""),
-            style: "--accent: " + worst,
-          }, [label, body]));
-        }
+          // Greedy lane packing, like any calendar app.
+          const lanes = [];
+          const hiddenPerDay = new Array(7).fill(0);
+          for (const e of evs) {
+            if (e.end < monday || e.start > sunday) continue;
+            const s = Math.max(0, Math.round((e.start - monday) / DAY));
+            const f = Math.min(6, Math.round((e.end - monday) / DAY));
+            let lane = lanes.findIndex((used) => used.every((u) => u < s || u > f));
+            if (lane === -1) { lanes.push([]); lane = lanes.length - 1; }
+            for (let k = s; k <= f; k++) lanes[lane].push(k);
+            if (lane >= LANES) { for (let k = s; k <= f; k++) hiddenPerDay[k]++; continue; }
 
-        list.append(el("li", { class: "week is-next" }, [
-          el("div", { class: "week-label mono" }, [
-            el("b", { text: "Week " + isoWeek(nextMonday) }),
-            el("span", { text: range(nextMonday) }),
-          ]),
-          el("div", { class: "incident" }, [
-            el("p", { class: "mystery", text: "???" }),
-            el("span", { class: "badge status-pending", text: "◌ PENDING" }),
-            el("p", { text: nextWeekNote(nextMonday) }),
-          ]),
-        ]));
+            const cls = [e.start < monday ? "cont-l" : "", e.end > sunday ? "cont-r" : "", e.open && e.end === TODAY ? "ongoing" : "",
+              f === s ? "one-day" : ""].join(" ");
+            row.append(evButton(e, cls, "grid-row: " + (lane + 2) + "; grid-column: " + (s + 2) + " / " + (f + 3)));
+          }
+          hiddenPerDay.forEach((n, k) => {
+            if (n) row.append(el("button", {
+              type: "button", class: "more", style: "grid-row: 5; grid-column: " + (k + 2),
+              text: n + " more", on: () => setView("agenda"),
+            }));
+          });
+          box.append(row);
+        }
       }
+
+      // ---------- Agenda view ----------
+      function renderAgenda() {
+        const d = new Date(state.month);
+        const first = state.month, last = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0);
+        const evs = visible();
+        const box = document.getElementById("agenda");
+        box.replaceChildren();
+
+        for (let t = first; t <= last; t += DAY) {
+          // An event shows on its first day in this month, like Google's schedule view.
+          const today = evs.filter((e) => Math.max(e.start, first) === t && e.end >= first);
+          if (!today.length) continue;
+          const day = new Date(t);
+          box.append(el("div", { class: "ag-day" + (t === TODAY ? " is-today" : "") }, [
+            el("div", { class: "ag-date" }, [el("b", { text: day.getUTCDate() }), el("span", { text: WD[day.getUTCDay()] })]),
+            el("ul", { class: "ag-list" }, today.map((e) => el("li", {}, [
+              el("button", { type: "button", class: "ag-ev", style: "--c: " + KIND[e.kind].color, on: () => openCard(e) }, [
+                el("span", { class: "dot" }),
+                el("span", { class: "when", text: whenText(e) }),
+                el("span", { class: "what", text: e.title }),
+              ]),
+            ]))),
+          ]));
+        }
+        if (!box.children.length) box.append(el("p", { class: "empty", text: "No incidents this month. Suspiciously quiet." }));
+      }
+
+      function whenText(e) {
+        if (e.kind === "mystery") return fmtShort(e.start) + " – " + fmtShort(e.end);
+        if (e.open) return "Day " + (Math.round((TODAY - e.start) / DAY) + 1) + ", ongoing";
+        if (e.end === e.start) return "All day";
+        return fmtShort(e.start) + " – " + fmtShort(e.end);
+      }
+
+      // ---------- Mini calendar ----------
+      function renderMini() {
+        const d = new Date(state.month);
+        document.getElementById("mini-title").textContent = MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+        const incidents = state.events.filter((e) => !["holiday", "mystery"].includes(e.kind));
+        const mini = document.getElementById("mini");
+        mini.replaceChildren(...["M", "T", "W", "T", "F", "S", "S"].map((x) => el("span", { class: "wd", text: x })));
+        for (const monday of gridWeeks()) {
+          for (let i = 0; i < 7; i++) {
+            const t = monday + i * DAY;
+            const has = incidents.some((e) => e.start <= t && e.end >= t);
+            mini.append(el("span", {
+              class: [new Date(t).getUTCMonth() !== d.getUTCMonth() ? "out" : "", t === TODAY ? "is-today" : "", has ? "has" : ""].join(" "),
+              text: new Date(t).getUTCDate(),
+            }));
+          }
+        }
+      }
+
+      // ---------- Event card ----------
+      function openCard(e) {
+        const kind = KIND[e.kind];
+        const [label, color] = STATUS[e.status] || [];
+        const when = e.kind === "holiday" ? fmtLong(e.start)
+          : e.kind === "mystery" ? fmtLong(e.start) + " – " + fmtLong(e.end)
+          : fmtLong(e.start) + " – " + (e.open ? "now (day " + (Math.round((TODAY - e.start) / DAY) + 1) + ")" : fmtLong(e.end));
+
+        document.getElementById("card-body").replaceChildren(
+          el("span", { class: "swatch", style: "--c: " + kind.color }),
+          el("div", {}, [el("h3", { id: "card-title", text: e.title }), el("p", { class: "sub", text: when })]),
+          label ? el("span", { class: "card-icon", text: "◉" }) : null,
+          label ? el("p", {}, [el("span", { class: "badge", style: "--c: " + color, text: label })]) : null,
+          el("span", { class: "card-icon", text: "≡" }),
+          el("p", { text: e.summary }),
+          el("span", { class: "card-icon", text: "▣" }),
+          el("p", { class: "sub", style: "margin: 0", text: kind.label }),
+          e.kind === "holiday" || e.kind === "mystery" ? null : el("span", { class: "card-icon", text: "↗" }),
+          e.kind === "holiday" || e.kind === "mystery" ? null : e.source
+            ? el("p", {}, [el("a", { class: "src", href: e.source, target: "_blank", rel: "noopener", text: "Learn more on the status page ↗" })])
+            : el("p", { class: "sub", style: "margin: 0", text: "No public source linked yet." }),
+        );
+        document.getElementById("card").showModal();
+      }
+
+      const card = document.getElementById("card");
+      document.getElementById("card-close").addEventListener("click", () => card.close());
+      card.addEventListener("click", (ev) => { if (ev.target === card) card.close(); });
+
+      // ---------- Navigation ----------
+      function render() {
+        const d = new Date(state.month);
+        document.getElementById("title").textContent = MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear();
+        const isMonth = state.view === "month";
+        document.getElementById("month").hidden = !isMonth;
+        document.getElementById("dow").hidden = !isMonth;
+        document.getElementById("agenda").hidden = isMonth;
+        document.querySelectorAll(".views button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+        isMonth ? renderMonth() : renderAgenda();
+        renderMini();
+        history.replaceState(null, "", "#" + d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0"));
+      }
+
+      function shift(n) {
+        const d = new Date(state.month);
+        state.month = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1);
+        render();
+      }
+
+      function goToday() {
+        state.month = Date.UTC(now.getFullYear(), now.getMonth(), 1);
+        render();
+      }
+
+      function setView(v) { state.view = v; persist(); render(); }
+
+      document.getElementById("prev").addEventListener("click", () => shift(-1));
+      document.getElementById("next").addEventListener("click", () => shift(1));
+      document.getElementById("mini-prev").addEventListener("click", () => shift(-1));
+      document.getElementById("mini-next").addEventListener("click", () => shift(1));
+      document.getElementById("today").addEventListener("click", goToday);
+      document.querySelectorAll(".views button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+      document.getElementById("menu").addEventListener("click", () => document.body.classList.toggle("side-open"));
+
+      document.querySelectorAll("#cals input").forEach((box) => {
+        box.checked = !state.hidden.has(box.dataset.kind);
+        box.addEventListener("change", () => {
+          box.checked ? state.hidden.delete(box.dataset.kind) : state.hidden.add(box.dataset.kind);
+          persist();
+          render();
+        });
+      });
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.metaKey || ev.ctrlKey || ev.altKey || card.open || /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
+        const keys = { t: goToday, j: () => shift(1), n: () => shift(1), k: () => shift(-1), p: () => shift(-1),
+          m: () => setView("month"), a: () => setView("agenda") };
+        if (keys[ev.key]) { ev.preventDefault(); keys[ev.key](); }
+      });
+
+      document.getElementById("copy-link").addEventListener("click", (ev) => {
+        navigator.clipboard.writeText("https://purutuladhar.com/incident-calendar/").then(() => {
+          ev.target.textContent = "Copied!";
+          setTimeout(() => (ev.target.textContent = "Copy link"), 1500);
+        });
+      });
 
       fetch("incidents.json", { cache: "no-cache" })
         .then((r) => r.json())
-        .then((data) => render(data.incidents))
+        .then((data) => {
+          state.events = buildEvents(data.incidents);
+          renderStrip(state.events.filter((e) => !["holiday", "mystery"].includes(e.kind)));
+          render();
+        })
         .catch(() => {
-          document.getElementById("weeks").replaceChildren(
-            el("li", { class: "week" }, [el("p", { class: "quiet", text: "Couldn't load the incident log. Ironic." })]));
+          document.getElementById("month").replaceChildren(
+            el("p", { class: "empty", style: "padding: 1rem", text: "Couldn't load the incident log. Ironic." }));
         });
-
-      document.getElementById("copy-link").addEventListener("click", (e) => {
-        navigator.clipboard.writeText("https://purutuladhar.com/incident-calendar/").then(() => {
-          e.target.textContent = "Copied!";
-          setTimeout(() => (e.target.textContent = "Copy link"), 1500);
-        });
-      });
     })();
   </script>
 </body>

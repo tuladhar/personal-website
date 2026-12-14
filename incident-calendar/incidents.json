@@ -1,5 +1,5 @@
 {
-  "_readme": "One entry per incident. week = the Monday of the week it started (YYYY-MM-DD). kind: security | outage | degraded. status: ongoing | investigating | monitoring | resolved. source: a public URL (status page, postmortem, vendor advisory) or null. Newest last.",
+  "_readme": "One entry per incident. start/end: YYYY-MM-DD (UTC). end: null while it is not resolved (the page draws it up to today). kind: security | outage | degraded. status: ongoing | investigating | monitoring | resolved. source: a public URL (status page, postmortem, vendor advisory) or null.",
   "incidents": [
     {
       "id": "2026-12-hashicorp-terraform",
@@ -7,9 +7,10 @@
       "product": "Terraform",
       "kind": "security",
       "status": "ongoing",
-      "week": "2026-12-07",
+      "start": "2026-12-07",
+      "end": null,
       "summary": "Security incident. Still not resolved.",
-      "source": null
+      "source": "https://status.hashicorp.com/"
     },
     {
       "id": "2026-12-microsoft-azure",
@@ -17,9 +18,10 @@
       "product": "Azure",
       "kind": "outage",
       "status": "investigating",
-      "week": "2026-12-14",
+      "start": "2026-12-14",
+      "end": null,
       "summary": "Cloud-wide outage. \"We are investigating…\"",
-      "source": null
+      "source": "https://azure.status.microsoft/en-us/status"
     }
   ]
 }

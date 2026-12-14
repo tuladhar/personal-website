@@ -1448,10 +1448,60 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+    .incident-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35rem 0.75rem;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid rgb(248 81 73 / 30%);
+      background: rgb(248 81 73 / 10%);
+      color: #f8fafc;
+      font-size: 0.92rem;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .incident-bar:hover { background: rgb(248 81 73 / 16%); }
+
+    .incident-bar-dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: #f85149;
+      animation: incident-pulse 1.8s infinite;
+    }
+
+    .incident-bar-cta {
+      color: #fca5a5;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .incident-bar:hover .incident-bar-cta { color: #fff; }
+
+    @keyframes incident-pulse {
+      0% { box-shadow: 0 0 0 0 rgb(248 81 73 / 60%); }
+      70%, 100% { box-shadow: 0 0 0 0.55rem rgb(248 81 73 / 0%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .incident-bar-dot { animation: none; }
+    }
+
+    .incident-bar + main {
+      min-height: calc(100svh - 2.7rem);
+    }
   </style>
 </head>
 
 <body>
+  <a class="incident-bar" href="incident-calendar/">
+    <span class="incident-bar-dot" aria-hidden="true"></span>
+    <span>Are you staying up to date with recent incidents?</span>
+    <span class="incident-bar-cta">Get all the updates here →</span>
+  </a>
   <main>
     <div class="content">
       <h1>
