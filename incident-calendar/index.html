@@ -154,6 +154,10 @@
 
     .icon-btn:hover { background: #1c2129; }
 
+    #card-close, .side-close { color: var(--muted); }
+    #card-close:hover, .side-close:hover { color: var(--text); background: #2a313b; }
+    #card-close svg, .side-close svg { width: 1.15rem; height: 1.15rem; }
+
     .month-title {
       margin: 0 0 0 0.25rem;
       font-size: 1.35rem;
@@ -273,22 +277,7 @@
       color: var(--muted);
     }
 
-    .legend-note {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 0.55rem 0 0;
-      padding: 0 0.4rem;
-      color: var(--muted);
-      font-size: 0.78rem;
-    }
 
-    .heat {
-      width: 2.6rem;
-      height: 0.55rem;
-      border-radius: 0.2rem;
-      background: linear-gradient(90deg, color-mix(in srgb, var(--bar-ongoing) 40%, var(--bg)), var(--bar-ongoing));
-    }
 
     .legend li { display: flex; align-items: center; gap: 0.5rem; }
     .legend span { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 0.2rem; background: var(--c); }
@@ -555,6 +544,7 @@
     .dates dt { color: var(--muted); }
     .dates dd { display: grid; margin: 0; }
     .dates .local { color: var(--muted); font-size: 0.82rem; }
+    .dates .dur { font-weight: 600; }
     .card-body h3 { margin: 0; font-size: 1.45rem; font-weight: 500; }
     .card-body .sub { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.9rem; }
     .card-icon { color: var(--muted); text-align: center; }
@@ -736,7 +726,7 @@
   <div class="side-backdrop" id="side-backdrop" aria-hidden="true"></div>
 
   <aside class="side" id="side">
-    <button class="icon-btn side-close" type="button" id="side-close" aria-label="Close menu">×</button>
+    <button class="icon-btn side-close" type="button" id="side-close" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     <a class="create" target="_blank" rel="noopener"
       href="https://github.com/tuladhar/personal-website/edit/main/incident-calendar/incidents.json">
       <span class="plus" aria-hidden="true">+</span> Report incident
@@ -769,9 +759,6 @@
         <li><span style="--c: var(--bar-investigating)"></span> Investigating</li>
         <li><span style="--c: var(--bar-resolved)"></span> Resolved</li>
       </ul>
-      <p class="legend-note">
-        <span class="heat" aria-hidden="true"></span> Brighter = newer
-      </p>
     </section>
 
     <section>
@@ -820,7 +807,7 @@
 
   <dialog id="card" aria-labelledby="card-title">
     <div class="card-top">
-      <button class="icon-btn" type="button" id="card-close" aria-label="Close">×</button>
+      <button class="icon-btn" type="button" id="card-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </div>
     <div class="card-body" id="card-body"></div>
   </dialog>
@@ -937,7 +924,8 @@
       // ---------- SRE on-call board ----------
       function renderStats(incidents) {
         const open = incidents.filter((e) => e.open);
-        const longest = open.reduce((a, e) => Math.max(a, Math.round((TODAY - e.start) / DAY) + 1), 0);
+        // Full days elapsed, so "4" for 4 days 14 hours (the card calls that Day 5).
+        const longest = open.reduce((a, e) => Math.max(a, liveDay(e) - 1), 0);
         const stat = (n, label, alert) => el("li", { class: alert ? "alert" : "" }, [el("b", { text: String(n) }), label]);
         fill(document.getElementById("stats"),
           stat(open.length, "still not resolved", open.length > 0),
@@ -966,11 +954,30 @@
         : el("span", { class: "done", title: e.status === "mitigated" ? "Mitigated" : "Resolved", text: "✓" });
 
       // "11h 10m" between two exact timestamps, or null when we only know the days.
-      function lasted(e) {
-        if (e.startTime == null || e.resolvedTime == null) return null;
-        const mins = Math.round((e.resolvedTime - e.startTime) / 60000);
-        const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
-        return [d && d + "d", h && h + "h", m && m + "m"].filter(Boolean).join(" ") || "0m";
+      // "5 days, 12 hours" or "11 hours, 10 minutes": the two largest non-zero units.
+      function humanSpan(ms) {
+        const mins = Math.max(0, Math.round(ms / 60000));
+        const parts = [[Math.floor(mins / 1440), "day"], [Math.floor((mins % 1440) / 60), "hour"], [mins % 60, "minute"]]
+          .filter(([n]) => n > 0).slice(0, 2).map(([n, u]) => n + " " + u + (n === 1 ? "" : "s"));
+        return parts.join(", ") || "under a minute";
+      }
+
+      // Day 1 is the first 24 hours. Uses the exact start time when we have it, so the
+      // day count always agrees with the Duration row.
+      function liveDay(e) {
+        const ms = e.startTime != null ? Date.now() - e.startTime : TODAY - e.start;
+        return Math.floor(Math.max(0, ms) / DAY) + 1;
+      }
+
+      // How long it has lasted. Exact when we have timestamps; whole days otherwise.
+      function duration(e) {
+        if (e.open) {
+          return e.startTime != null
+            ? humanSpan(Date.now() - e.startTime)
+            : humanSpan(TODAY - e.start + DAY).replace(/, .*$/, "");
+        }
+        if (e.startTime != null && e.resolvedTime != null) return humanSpan(e.resolvedTime - e.startTime);
+        return null;
       }
 
       // Incident bars are coloured by status; holidays keep their own colour.
@@ -980,19 +987,7 @@
         mitigated: "var(--bar-resolved)",
         resolved: "var(--bar-resolved)",
       };
-      // Heatmap: a bar is brightest when the incident is new and fades as it ages, down to
-      // 40% strength. Age counts from the start while open and from the end once resolved.
-      const FADE_DAYS = 10;
-      function freshness(e) {
-        const ref = e.open ? e.start : e.resolvedAt ?? e.end;
-        const age = Math.max(0, (TODAY - ref) / DAY);
-        return Math.max(0.4, 1 - age / FADE_DAYS);
-      }
-      function barColor(e) {
-        if (e.kind === "holiday") return KIND.holiday.color;
-        const base = BAR[e.status] || "var(--bar-ongoing)";
-        return "color-mix(in srgb, " + base + " " + Math.round(freshness(e) * 100) + "%, var(--bg))";
-      }
+      const barColor = (e) => e.kind === "holiday" ? KIND.holiday.color : BAR[e.status] || "var(--bar-ongoing)";
 
       function evButton(e, cls, style) {
         const status = e.kind === "holiday" ? null
@@ -1094,8 +1089,7 @@
         const isIncident = e.kind !== "holiday";
         const doneLabel = e.status === "mitigated" ? "Mitigated" : "Resolved";
         const when = e.kind === "holiday" ? fmtLong(e.start)
-          : e.open ? "Live · Day " + (Math.round((TODAY - e.start) / DAY) + 1)
-          : lasted(e) ? doneLabel + " · lasted " + lasted(e)
+          : e.open ? "Live · Day " + liveDay(e)
           : doneLabel;
 
         // Started always; Resolved only once the incident has a resolved date.
@@ -1103,6 +1097,11 @@
           el("dt", { text: "Started" }), whenCell(e.start, e.startTime),
           e.resolvedAt ? el("dt", { text: e.status === "mitigated" ? "Mitigated" : "Resolved" }) : null,
           e.resolvedAt ? whenCell(e.resolvedAt, e.resolvedTime) : null,
+          duration(e) ? el("dt", { text: "Duration" }) : null,
+          duration(e) ? el("dd", {}, [
+            el("span", { class: "dur", text: duration(e) }),
+            e.open ? el("span", { class: "local", text: "and counting" }) : null,
+          ]) : null,
         ]) : null;
 
         fill(document.getElementById("card-body"),
