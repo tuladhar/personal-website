@@ -980,7 +980,7 @@
         const [label, color] = STATUS[e.status] || [];
         const isIncident = e.kind !== "holiday";
         const when = e.kind === "holiday" ? fmtLong(e.start)
-          : e.open ? "Live · day " + (Math.round((TODAY - e.start) / DAY) + 1)
+          : e.open ? "Live · Day " + (Math.round((TODAY - e.start) / DAY) + 1)
           : null;
 
         // Started always; Resolved only once the incident has a resolved date.
