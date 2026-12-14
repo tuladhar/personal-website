@@ -1443,6 +1443,15 @@
       }
     }
 
+    /* Phones: two fixed columns of no-wrap badges overflow, so let them wrap. */
+    @media (max-width: 34rem) {
+      .credentials {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+
     @media (min-width: 42.01rem) and (max-width: 52rem) {
       .work-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
