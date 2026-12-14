@@ -896,18 +896,40 @@
       text-align: right;
     }
 
-    .section-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1rem;
-      align-self: stretch;
+    /* Title and action button on one row, description and arrows on the next */
+    .heading-with-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "title action"
+        "text controls";
+      align-items: center;
+      gap: 0.7rem 1rem;
     }
 
-    .section-actions .proof-link {
-      align-self: flex-end;
+    .heading-with-actions .section-heading,
+    .heading-with-actions .section-actions {
+      display: contents;
+    }
+
+    .heading-with-actions h2 {
+      grid-area: title;
+    }
+
+    .heading-with-actions .section-heading p {
+      grid-area: text;
+      margin: 0;
+    }
+
+    .heading-with-actions .proof-link {
+      grid-area: action;
+      justify-self: end;
       margin-top: 0;
+    }
+
+    .heading-with-actions .news-carousel-controls {
+      grid-area: controls;
+      justify-self: end;
     }
 
     button.proof-link {
@@ -1380,21 +1402,21 @@
         justify-content: flex-end;
       }
 
-      .section-actions {
-        width: 100%;
-        flex-flow: row wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
+      .heading-with-actions {
+        grid-template-areas:
+          "title title"
+          "text text"
+          "action action"
+          "controls controls";
       }
 
-      .section-actions .proof-link {
-        align-self: center;
+      .heading-with-actions .proof-link {
+        justify-self: start;
         white-space: nowrap;
       }
 
-      .section-actions .news-carousel-controls {
-        margin-left: auto;
+      .heading-with-actions .news-carousel-controls {
+        width: auto;
       }
 
       .public-gallery-heading {
@@ -1941,7 +1963,7 @@
         </div>
       </section>
       <section class="clients" aria-labelledby="clients-title">
-        <div class="news-heading">
+        <div class="news-heading heading-with-actions">
           <div class="section-heading">
             <h2 id="clients-title">Training</h2>
             <p>
