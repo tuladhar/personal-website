@@ -28,6 +28,19 @@
       "icon": "icons/keycloak.svg"
     },
     {
+      "id": "2026-12-argo-cd-repo-server-rce",
+      "vendor": "Argo CD",
+      "product": "Argo CD repo-server remote code execution (2 critical flaws)",
+      "kind": "security",
+      "status": "resolved",
+      "start": "2026-12-15",
+      "end": "2026-12-15",
+      "summary": "Two critical Argo CD flaws (CVSS 9.9) let a read-only user or a Git push run commands on the repo-server. Upgrade to 3.6.7, 3.5.13 or 3.4.19.",
+      "details": "Argo CD 3.6.7, 3.5.13 and 3.4.19, released on Dec 15, fix two critical flaws (CVSS 9.9) that run attacker commands on the shared repo-server. In GHSA-43vj-mr2c-f2gw, a user who can only view one Kustomize Application can upload a chart whose Helm release name is read as a flag (--post-renderer=/bin/sh) when Kustomize Helm support is enabled; it affects v2.1.0 onward. In GHSA-32j2-vqvw-hj3m, symbolic links committed into a repository overwrite files in the clone's .git directory, so the next fetch runs a command from a Git config in the repository; it can be triggered by a read-only user who can push a branch, or by anyone who can push to a repository tracked by two Helm Applications, without an Argo CD account. It affects v1.8.0 onward, and also the commit-server when the Source Hydrator is on. The repo-server holds every repository's clone and the Redis password, so an attacker can read other projects' repositories and change the manifests rendered for their Applications. The second flaw has a workaround (set safe.bareRepository = explicit in the system Git config); the first has none, so upgrade.",
+      "source": "https://github.com/argoproj/argo-cd/security/advisories/GHSA-43vj-mr2c-f2gw",
+      "icon": "icons/argo-cd.svg"
+    },
+    {
       "id": "2026-12-hashicorp-hcp-terraform",
       "vendor": "HashiCorp",
       "product": "HCP Terraform",
