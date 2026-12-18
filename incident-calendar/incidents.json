@@ -54,6 +54,19 @@
       "icon": "icons/hashicorp-terraform.svg"
     },
     {
+      "id": "2026-12-redis-ci-compromise",
+      "vendor": "Redis",
+      "product": "Redis build and release systems (CI/CD compromise)",
+      "kind": "security",
+      "status": "ongoing",
+      "start": "2026-12-13",
+      "end": null,
+      "summary": "Attackers ran malicious GitHub Actions in Redis repositories, exposing CI secrets and some customer backups. Redis rotated its package signing keys.",
+      "details": "On Dec 13 an attacker got into a service Redis uses to manage test results and used a compromised access key to read stored credentials. On Dec 14 they used compromised GitHub tokens to add malicious GitHub Actions workflows to public and internal Redis repositories (including Redis Search, RedisJSON and Redis Time Series); in internal repositories these exposed credentials in job output. Redis revoked the tokens the same day and turned off GitHub Actions in 208 repositories. The attacker retrieved 8.4 MB of backup data from 26 entry-level Redis databases bought through third-party services; Redis says no other tier is affected and contacted the owners. Redis found that no software was modified or published, including open source Redis, Redis Software, Redis Cloud, modules, container images, client libraries and the Redis Cloud Terraform provider, and Redis Cloud had no outage. Redis replaced the signing key for packages.redis.io, so anyone installing from its APT or RPM repositories must remove the old key and add the new one. New Redis releases are paused while the build and release systems are rebuilt with new credentials.",
+      "source": "https://redis.io/blog/security-incident-redis-development-systems-122026/",
+      "icon": "icons/redis.svg"
+    },
+    {
       "id": "2026-12-microsoft-azure-storage",
       "vendor": "Microsoft",
       "product": "Azure Storage",

@@ -8,3 +8,4 @@ From [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (`svg/`),
 - `keycloak.svg`: Keycloak
 - `postgres.svg`: PostgreSQL (used for PgBouncer, which has no logo of its own)
 - `linkedin.svg`: LinkedIn (share button)
+- `redis.svg`: Redis
