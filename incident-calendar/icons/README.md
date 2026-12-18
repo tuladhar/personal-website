@@ -4,4 +4,5 @@ From [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (`svg/`),
 
 - `hashicorp-terraform.svg`: HashiCorp Terraform
 - `azure.svg`: Microsoft Azure
+- `keycloak.svg`: Keycloak
 - `linkedin.svg`: LinkedIn (share button)
