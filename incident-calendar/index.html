@@ -368,14 +368,16 @@
     .month {
       flex: 1;
       display: grid;
-      grid-auto-rows: minmax(7.2rem, 1fr);
+      /* A week is never shorter than its events, so busy weeks grow. */
+      grid-auto-rows: minmax(min-content, 1fr);
       min-height: 0;
     }
 
     .week {
       display: grid;
       grid-template-columns: 2.4rem repeat(7, minmax(0, 1fr));
-      grid-template-rows: 2rem repeat(3, 1.55rem) 1.4rem 1fr;
+      /* Lanes are sized by their events, so a week only grows when it is busy. */
+      grid-template-rows: 2rem repeat(5, auto) auto 1fr;
       row-gap: 0.15rem;
       border-bottom: 1px solid var(--line);
     }
@@ -419,6 +421,7 @@
       align-items: center;
       gap: 0.35rem;
       min-width: 0;
+      height: 1.55rem;
       margin: 0 0.25rem;
       padding: 0 0.5rem;
       border: 0;
@@ -494,6 +497,7 @@
 
     .more {
       z-index: 1;
+      height: 1.4rem;
       margin: 0 0.25rem;
       padding: 0 0.5rem;
       border: 0;
@@ -716,16 +720,15 @@
     @media (max-width: 640px) {
       .dow, .week { grid-template-columns: 0 repeat(7, minmax(0, 1fr)); }
       .dow span:first-child, .wk { visibility: hidden; }
-      .month { grid-auto-rows: minmax(5.6rem, 1fr); }
-      .week { grid-template-rows: 1.8rem repeat(3, 1.3rem) 1.2rem 1fr; }
+      .week { grid-template-rows: 1.8rem repeat(5, auto) auto 1fr; }
       .day .num { min-width: 1.5rem; height: 1.5rem; font-size: 0.72rem; }
-      .ev { gap: 0.25rem; margin: 0 0.1rem; padding: 0 0.25rem; font-size: 0.66rem; }
+      .ev { gap: 0.25rem; height: 1.3rem; margin: 0 0.1rem; padding: 0 0.25rem; font-size: 0.66rem; }
       .ev .s { display: none; }
       .ev.one-day .t { display: none; }
       .ev .logo { width: 0.95rem; height: 0.95rem; }
       .ev .logo img { width: 0.7rem; height: 0.7rem; }
       .ev.kind-holiday { font-size: 0.6rem; }
-      .more { margin: 0 0.1rem; padding: 0 0.25rem; font-size: 0.62rem; }
+      .more { height: 1.2rem; margin: 0 0.1rem; padding: 0 0.25rem; font-size: 0.62rem; }
     }
 
     .day-list { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
@@ -1073,7 +1076,7 @@
       function renderMonth() {
         const month = new Date(state.month).getUTCMonth();
         const evs = visible().sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
-        const LANES = 3;
+        const LANES = 5;
         const box = document.getElementById("month");
         box.replaceChildren();
 
@@ -1110,7 +1113,7 @@
           }
           hiddenPerDay.forEach((n, k) => {
             if (n) row.append(el("button", {
-              type: "button", class: "more", style: "grid-row: 5; grid-column: " + (k + 2),
+              type: "button", class: "more", style: "grid-row: " + (LANES + 2) + "; grid-column: " + (k + 2),
               text: n + " more", on: () => openDay(monday + k * DAY),
             }));
           });
