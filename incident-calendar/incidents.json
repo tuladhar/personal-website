@@ -12,7 +12,7 @@
       "summary": "Ten PgBouncer flaws, including auth bypasses and SQL as another user in transaction pooling. Upgrade to 1.26.2.",
       "details": "PgBouncer 1.26.2, released on Dec 15, fixes ten security bugs (CVE-2026-145678 through CVE-2026-145687). The worst: in transaction and statement pooling, a server connection could be released mid-packet, so the rest of the packet went to another pool's connection and could run SQL as another user in another database (CVE-2026-145683; session pooling is not affected). Several are authentication bypasses: a NULL password from auth_query let the string \"md5\" log in (CVE-2026-145678, 1.6.0 onward), auth_type = hba with LDAP rules checked the wrong rule for replication connections (CVE-2026-145679), an empty-password SCRAM login was accepted (CVE-2026-145680), and with auth_query a client could keep the auth_user connection and run queries with its privileges (CVE-2026-145682). The rest are memory-safety bugs (use-after-free, double free, stack overflow, read of freed memory) that can crash PgBouncer, some of them reachable before login. PgBouncer lists no workaround, so upgrade to 1.26.2.",
       "source": "https://github.com/pgbouncer/pgbouncer/releases/tag/pgbouncer_1_26_2",
-      "icon": null
+      "icon": "icons/postgres.svg"
     },
     {
       "id": "2026-12-keycloak-cve-2026-127227",

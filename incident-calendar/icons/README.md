@@ -5,4 +5,5 @@ From [Dashboard Icons](https://github.com/homarr-labs/dashboard-icons) (`svg/`),
 - `hashicorp-terraform.svg`: HashiCorp Terraform
 - `azure.svg`: Microsoft Azure
 - `keycloak.svg`: Keycloak
+- `postgres.svg`: PostgreSQL (used for PgBouncer, which has no logo of its own)
 - `linkedin.svg`: LinkedIn (share button)
